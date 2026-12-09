@@ -9,9 +9,12 @@ document = json.dumps([
 
 def latest(document, station, limit):
     rows = json.loads(document)
-    selected = [row for row in rows if row["station"] == station]
-    selected.sort(key=lambda row: row["number"], reverse=True)
-    return [row["number"] for row in selected[:limit]]
+    numbers = []
+    for row in rows:
+        if row["station"] == station:
+            numbers.append(row["number"])
+    numbers.sort(reverse=True)
+    return numbers[:limit]
 
 
 print("Historia A:", latest(document, "A", 2))

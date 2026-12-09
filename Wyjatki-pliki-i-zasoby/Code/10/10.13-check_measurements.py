@@ -9,8 +9,9 @@ SCRIPT = PROJECT / "measurements.py"
 
 def call(db, *args, status=0):
     command = [sys.executable, "-W", "error", str(SCRIPT), "--db", str(db)]
+    command.extend(args)
     result = subprocess.run(
-        [*command, *args], cwd=PROJECT, capture_output=True, text=True, timeout=10
+        command, cwd=PROJECT, capture_output=True, text=True, timeout=10
     )
     assert result.returncode == status, (args, result.stderr)
     return result
@@ -51,6 +52,8 @@ with TemporaryDirectory() as directory:
     for arguments in [("Z", "1", "710"), ("A", "0", "710"), ("A", "5", "-1")]:
         result = call(database, "add", *arguments, status=1)
         assert "Odrzucono zapis:" in result.stderr
+    result = call(database, "add", "A", "5", str(2**63), status=1)
+    assert "Błąd:" in result.stderr
     assert readings(database, "A") == before_a
     assert readings(database, "Z") == ["Brak pomiarów."]
     print("OK: klucz obcy i ograniczenia liczb")

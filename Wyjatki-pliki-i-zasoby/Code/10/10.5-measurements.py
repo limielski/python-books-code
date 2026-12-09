@@ -73,13 +73,17 @@ def seed(con):
 
 def run(options):
     create = options.command == "init"
-    target = options.db if create else options.db.resolve().as_uri() + "?mode=rw"
     if create:
+        target = options.db
         schema = SCHEMA.read_text(encoding="utf-8")
+    else:
+        # Tylko init ma prawo utworzyć plik.
+        target = options.db.resolve().as_uri() + "?mode=rw"
     if options.command == "import":
         batch = read_batch(options.file)
 
     with closing(sqlite3.connect(target, uri=not create, autocommit=True)) as con:
+        # Kontrolę kluczy obcych włączamy przed rozpoczęciem transakcji.
         con.execute("PRAGMA foreign_keys = ON")
         if con.execute("PRAGMA foreign_keys").fetchone() != (1,):
             raise sqlite3.OperationalError("Brak możliwości włączenia kluczy obcych")
@@ -94,6 +98,7 @@ def run(options):
                 print("Brak pomiarów.")
             return
 
+        # Wyjątek musi opuścić ten blok, aby wycofać zapisy.
         with con:
             if create:
                 con.executescript(schema)
@@ -120,7 +125,7 @@ def main():
     except sqlite3.IntegrityError as error:
         print(f"Odrzucono zapis: {error}", file=sys.stderr)
         return 1
-    except (sqlite3.Error, OSError, csv.Error, ValueError) as error:
+    except (sqlite3.Error, OSError, csv.Error, ValueError, OverflowError) as error:
         print(f"Błąd: {error}", file=sys.stderr)
         return 1
     return 0
