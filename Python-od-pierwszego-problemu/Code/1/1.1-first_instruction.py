@@ -1,0 +1,1 @@
+print("Biblioteka jest otwarta")
