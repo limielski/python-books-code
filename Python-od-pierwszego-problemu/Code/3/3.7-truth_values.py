@@ -1,0 +1,6 @@
+print(bool(0))
+print(bool(-2))
+print(bool(0.0))
+print(bool(""))
+print(bool("False"))
+print(bool("0"))

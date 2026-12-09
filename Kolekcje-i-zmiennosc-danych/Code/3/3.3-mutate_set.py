@@ -1,0 +1,13 @@
+stations = {"A", "B"}
+result = stations.add("C")
+print(result, sorted(stations))
+stations.add("A")
+print(sorted(stations))
+stations.discard("X")
+print(sorted(stations))
+stations.remove("B")
+print(sorted(stations))
+stations.update(["C", "D"])
+print(sorted(stations))
+stations.clear()
+print(len(stations))

@@ -1,0 +1,3 @@
+print(0x0105)
+print(0x0105 == 261)
+print(chr(0x0105))

@@ -1,0 +1,6 @@
+data = bytes([0, 255, 128, 42])
+report = data.hex(" ")
+restored = bytes.fromhex(report)
+print(report)
+print(type(report).__name__)
+print(restored == data)

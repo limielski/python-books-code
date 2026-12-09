@@ -1,0 +1,7 @@
+print(17 + 4)
+print(17 - 4)
+print(17 * 4)
+print(17 / 4)
+print(17 // 4)
+print(17 % 4)
+print(2 ** 3)
