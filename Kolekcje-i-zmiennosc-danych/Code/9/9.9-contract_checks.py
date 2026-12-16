@@ -11,4 +11,4 @@ print("Odrzucona zmiana: OK")
 trial = deepcopy(lab)
 trial["devices"]["T1"]["station"] = "B"
 assert lab == before
-print("Izolacja proby: OK")
+print("Izolacja próby: OK")

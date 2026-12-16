@@ -10,7 +10,7 @@ def mark_ready(devices, position):
 
 
 devices = [make_device("M1", "termometr"), make_device("M2", "termometr")]
-print("Zmieniono:", mark_ready(devices, 1))
+print("Pozycja poprawna:", mark_ready(devices, 1))
 print(devices)
 print("Odmowy:", mark_ready(devices, -1), mark_ready(devices, 2))
 print("Próba pusta:", mark_ready([], 0))
