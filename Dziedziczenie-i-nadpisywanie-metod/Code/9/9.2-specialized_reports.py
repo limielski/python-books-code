@@ -9,7 +9,10 @@ class Meter:
 class TemperatureMeter(Meter):
     def __init__(self, label, *, calibration_points=None):
         super().__init__(label)
-        self.calibration_points = [] if calibration_points is None else list(calibration_points)
+        if calibration_points is None:
+            self.calibration_points = []
+        else:
+            self.calibration_points = list(calibration_points)
 
     def report(self):
         return f"{self.label}: kalibracja {len(self.calibration_points)}"
@@ -18,7 +21,10 @@ class TemperatureMeter(Meter):
 class PressureMeter(Meter):
     def __init__(self, label, *, inspection_notes=None):
         super().__init__(label)
-        self.inspection_notes = [] if inspection_notes is None else list(inspection_notes)
+        if inspection_notes is None:
+            self.inspection_notes = []
+        else:
+            self.inspection_notes = list(inspection_notes)
 
     def report(self):
         return f"{self.label}: uwagi {len(self.inspection_notes)}"

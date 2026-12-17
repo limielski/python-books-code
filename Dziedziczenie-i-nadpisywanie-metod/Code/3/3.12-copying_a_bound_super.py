@@ -15,7 +15,9 @@ class TemperatureMeter(Meter):
 meter = TemperatureMeter()
 view = meter.base_view()
 copied = copy(view)
-print("Kopia:", type(copied).__name__, getattr(copied, "__self__", None) is meter)
+print(
+    "Kopia:", type(copied).__name__, getattr(copied, "__self__", None) is meter
+)
 
 try:
     restored = loads(dumps(view))

@@ -22,5 +22,6 @@ class QualityReport(MeasurementReport, FilteredReport, CalibrationReport):
     pass
 
 
-print([cls.__name__ for cls in QualityReport.__mro__])
+for cls in QualityReport.__mro__:
+    print(cls.__name__)
 print(QualityReport().sections())

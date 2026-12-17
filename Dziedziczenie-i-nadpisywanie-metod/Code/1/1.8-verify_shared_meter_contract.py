@@ -1,3 +1,7 @@
+if not __debug__:
+    raise RuntimeError("Ta próba wymaga asercji. Uruchom ją bez optymalizacji.")
+
+
 class Meter:
 
     def __init__(self, label):
@@ -33,7 +37,9 @@ def verify_meter(meter_type):
     assert first.status() == "A: aktywny"
     assert second.status() == "B: wyłączony"
 
-    for invalid, expected in (("", ValueError), ("  ", ValueError), (10, TypeError)):
+    for invalid, expected in (
+        ("", ValueError), ("  ", ValueError), (10, TypeError)
+    ):
         try:
             meter_type(invalid)
         except expected:

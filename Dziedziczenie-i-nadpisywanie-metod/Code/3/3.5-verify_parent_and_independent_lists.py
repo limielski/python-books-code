@@ -1,3 +1,7 @@
+if not __debug__:
+    raise RuntimeError("Ta próba wymaga asercji. Uruchom ją bez optymalizacji.")
+
+
 class Meter:
     def __init__(self, label, charge=100):
         if not isinstance(label, str):
@@ -20,7 +24,10 @@ class TemperatureMeter(Meter):
     def __init__(self, label, *, sensor, charge=100, calibration_points=None):
         super().__init__(label, charge=charge)
         self.sensor = sensor
-        self.calibration_points = [] if calibration_points is None else list(calibration_points)
+        if calibration_points is None:
+            self.calibration_points = []
+        else:
+            self.calibration_points = list(calibration_points)
 
 
 first = TemperatureMeter("T-01", sensor="PT100")
@@ -41,8 +48,13 @@ print("Lista wejściowa:", supplied)
 print("Dwa odczyty:", third.calibration_points, fourth.calibration_points)
 
 empty = TemperatureMeter("T-05", sensor="PT100", calibration_points=[])
-from_iterator = TemperatureMeter("T-06", sensor="PT100", calibration_points=iter([10, 30]))
-assert empty.calibration_points == [] and from_iterator.calibration_points == [10, 30]
+from_iterator = TemperatureMeter(
+    "T-06", sensor="PT100", calibration_points=iter([10, 30])
+)
+assert (
+    empty.calibration_points == []
+    and from_iterator.calibration_points == [10, 30]
+)
 
 for label, charge, expected in (("", 80, ValueError), ("T-07", 101, ValueError),
                                 ("T-08", True, TypeError)):

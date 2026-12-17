@@ -45,7 +45,10 @@ class Meter:
 class TemperatureMeter(Meter):
     def __init__(self, label, charge=100, *, calibration_points=None):
         super().__init__(label, charge)
-        self.calibration_points = [] if calibration_points is None else list(calibration_points)
+        if calibration_points is None:
+            self.calibration_points = []
+        else:
+            self.calibration_points = list(calibration_points)
 
     def report(self):
         return f"{self.status()} | kalibracja: {len(self.calibration_points)}"
@@ -54,7 +57,10 @@ class TemperatureMeter(Meter):
 class PressureMeter(Meter):
     def __init__(self, label, charge=100, *, inspection_notes=None):
         super().__init__(label, charge)
-        self.inspection_notes = [] if inspection_notes is None else list(inspection_notes)
+        if inspection_notes is None:
+            self.inspection_notes = []
+        else:
+            self.inspection_notes = list(inspection_notes)
 
     def report(self):
         return f"{self.status()} | uwagi: {len(self.inspection_notes)}"
@@ -105,7 +111,9 @@ class MeterRegistry:
 def make_registry():
     registry = MeterRegistry()
     registry.add(TemperatureMeter("T-01", 60, calibration_points=[0, 100]))
-    registry.add(PressureMeter("P-01", 40, inspection_notes=["Sprawdzono przyłącze"]))
+    registry.add(
+        PressureMeter("P-01", 40, inspection_notes=["Sprawdzono przyłącze"])
+    )
     return registry
 
 

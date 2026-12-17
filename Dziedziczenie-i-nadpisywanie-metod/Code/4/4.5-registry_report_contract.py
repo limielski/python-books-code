@@ -1,3 +1,7 @@
+if not __debug__:
+    raise RuntimeError("Ta próba wymaga asercji. Uruchom ją bez optymalizacji.")
+
+
 class Meter:
     def __init__(self, label, value):
         self.label = label
@@ -46,13 +50,14 @@ registry.add(pressure)
 registry.add(temperature)
 registry.add(generic)
 
-before = tuple((device.label, device.value) for device in (pressure, temperature, generic))
+devices = (pressure, temperature, generic)
+before = tuple((device.label, device.value) for device in devices)
 expected = ["P-01: 102 kPa", "T-01: 21.3 °C", "M-01: 7"]
 first = registry.reports()
 assert first == expected
 first.clear()
 assert registry.reports() == expected
-after = tuple((device.label, device.value) for device in (pressure, temperature, generic))
+after = tuple((device.label, device.value) for device in devices)
 assert before == after
 print(registry.reports())
 print("Zachowano kolejność, stan urządzeń i niezależną listę wyniku")

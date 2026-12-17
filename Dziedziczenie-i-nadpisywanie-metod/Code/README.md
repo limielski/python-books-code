@@ -9,6 +9,11 @@ Numery zajęte przez listingi inline nie mają osobnego pliku.
 Przykłady 1.6, 3.2 i 4.6 celowo zgłaszają `AttributeError`, a 6.3
 zgłasza `TypeError` z powodu sprzecznej kolejności MRO.
 
+W ośmiu przykładach (1.8, 3.5, 4.5, 5.1, 6.2, 7.3, 8.1 i 8.4)
+wynik próby zależy od instrukcji `assert`. Uruchamiaj je bez opcji `-O` i `-OO`
+oraz bez ustawienia `PYTHONOPTIMIZE`. Jeśli asercje są wyłączone, skrypt
+zatrzyma się z wyjaśnieniem przed rozpoczęciem próby.
+
 - R01 obejmuje rozróżnienie typu odbiorcy od miejsca zdefiniowania metody
   (E01), odczyt odziedziczonego ustawienia (E02) i próbę jednego kontraktu
   dla trzech klas (1.8).
@@ -46,7 +51,10 @@ zgłasza `TypeError` z powodu sprzecznej kolejności MRO.
   `python3 Code/9/9.5-run_inspection.py` oraz
   `python3 Code/9/9.6-verify_meter_registry.py -v`.
   Pliki 9.3, 9.5 i 9.6 powinny znajdować się w tym samym katalogu.
-  Listingi z interaktywnym wejściem i zestaw prób uruchamia się osobno.
+  W 9.5 wpisuj po jednym poleceniu w wierszu. Przykładowa kolejność to
+  `sprawdz`, `wybierz`, `uzupelnij`, `raport`, `zatwierdz`, `koniec`.
+  Listing 9.6 uruchamia 14 prób (10 modelu i 4 sterowania). W ćwiczeniu
+  z trzecim miernikiem porównaj pełne raporty. Zaktualizuj oczekiwany
+  zapis w teście wymiany klas po dodaniu urządzenia do fabryki.
 
-Listingi inline obejmują między innymi fragmenty schematyczne i podpisane
-wyniki. Oznaczenia E01–E16 oraz K1–K2 odpowiadają spisowi tomu.
+Wynik modelu jest generowany z programu 9.3. Listing 9.4 zawiera przewidywania dla trzech prób z jednym wkładem. Oznaczenia E01–E16 oraz K1–K2 odpowiadają spisowi tomu.

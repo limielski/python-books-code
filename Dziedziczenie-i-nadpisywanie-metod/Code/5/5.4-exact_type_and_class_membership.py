@@ -28,4 +28,6 @@ print("Instancja rodziny Meter:", isinstance(meter, Meter))
 print("Klasa z rodziny Meter:", issubclass(TemperatureMeter, Meter))
 print("Klasa bazowa należy do rodziny:", issubclass(Meter, Meter))
 print("Niezależna klasa:", issubclass(VirtualSensor, Meter))
-print("Jedna z dwóch rodzin:", isinstance(VirtualSensor(), (Meter, VirtualSensor)))
+print(
+    "Jedna z dwóch rodzin:", isinstance(VirtualSensor(), (Meter, VirtualSensor))
+)

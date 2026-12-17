@@ -17,7 +17,9 @@ class TemperatureMeter(Meter):
 
 new_meter = TemperatureMeter("T-01", sensor="PT100")
 saved_time = datetime(2025, 1, 15, 8, 30, tzinfo=UTC)
-restored_meter = TemperatureMeter("T-02", sensor="PT100", registered_at=saved_time)
+restored_meter = TemperatureMeter(
+    "T-02", sensor="PT100", registered_at=saved_time
+)
 
 print("Nowy czas ma strefę UTC:", new_meter.registered_at.tzinfo is UTC)
 print("Odtworzony czas:", restored_meter.registered_at.isoformat())

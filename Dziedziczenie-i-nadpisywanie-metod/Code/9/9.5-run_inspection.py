@@ -37,7 +37,10 @@ def run(read, write, registry_factory=make_registry):
                 write("Wybór jest już zapisany")
             else:
                 selected = registry.lowest_charge()
-                write("Brak mierników" if selected is None else f"Wybrano {selected.label}")
+                if selected is None:
+                    write("Brak mierników")
+                else:
+                    write(f"Wybrano {selected.label}")
         elif command == "uzupelnij":
             if selected is None:
                 write("Najpierw wybierz miernik")

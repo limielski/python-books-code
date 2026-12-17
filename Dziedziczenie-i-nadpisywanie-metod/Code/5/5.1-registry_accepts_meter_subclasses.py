@@ -1,3 +1,7 @@
+if not __debug__:
+    raise RuntimeError("Ta próba wymaga asercji. Uruchom ją bez optymalizacji.")
+
+
 class Meter:
     def __init__(self, label, value):
         self.label = label
@@ -28,7 +32,9 @@ class InstalledMeters:
 
     def add(self, meter):
         if not isinstance(meter, Meter):
-            raise TypeError("Rejestr przyjmuje wyłącznie mierniki z rodziny Meter")
+            raise TypeError(
+                "Rejestr przyjmuje wyłącznie mierniki z rodziny Meter"
+            )
         self._meters.append(meter)
 
     def labels(self):

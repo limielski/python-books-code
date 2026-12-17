@@ -44,6 +44,14 @@ class ModelTests(unittest.TestCase):
                 meter.drain(-1)
             self.assertEqual(meter.charge(), 0)
 
+    def test_negative_drain_preserves_charge(self):
+        for kind in (Meter, TemperatureMeter, PressureMeter):
+            meter = kind("X", 50)
+            for request in (-1, -2, -100):
+                with self.assertRaises(ValueError):
+                    meter.drain(request)
+                self.assertEqual(meter.charge(), 50)
+
     def test_independent_base_lists(self):
         first = TemperatureMeter("T-01")
         second = PressureMeter("P-01")
@@ -96,6 +104,20 @@ class ModelTests(unittest.TestCase):
         self.assertEqual(second.charge(), 55)
         self.assertFalse(pack.use_on(first))
 
+    def test_exact_capacity_and_overflow(self):
+        for kind in (Meter, TemperatureMeter, PressureMeter):
+            too_full = kind("A", 86)
+            exact = kind("B", 85)
+            pack = ChargePack(15)
+
+            self.assertFalse(pack.use_on(too_full))
+            self.assertEqual(too_full.charge(), 86)
+            self.assertFalse(pack.is_used())
+
+            self.assertTrue(pack.use_on(exact))
+            self.assertEqual(exact.charge(), 100)
+            self.assertTrue(pack.is_used())
+
     def test_reports_and_minimum(self):
         registry = MeterRegistry()
         self.assertEqual(registry.reports(), [])
@@ -115,7 +137,14 @@ class ModelTests(unittest.TestCase):
 def run_commands(commands, registry_factory=make_registry):
     source = iter(commands)
     lines = []
-    registry, approved = run(lambda: next(source), lines.append, registry_factory)
+
+    def read():
+        try:
+            return next(source)
+        except StopIteration:
+            raise EOFError from None
+
+    registry, approved = run(read, lines.append, registry_factory)
     return registry, approved, lines
 
 
@@ -128,16 +157,33 @@ def make_generic_registry():
 
 class InspectionTests(unittest.TestCase):
     def test_closed_gate_preserves_initial_state(self):
-        registry, approved, lines = run_commands(("wybierz", "zatwierdz", "koniec"))
+        registry, approved, lines = run_commands(
+            ("wybierz", "zatwierdz", "koniec")
+        )
         self.assertFalse(approved)
         self.assertEqual(registry.lowest_charge().charge(), 40)
-        self.assertEqual(lines, ["Najpierw sprawdź specyfikację", "Najpierw uzupełnij baterię"])
+        self.assertEqual(lines, [
+            "Najpierw sprawdź specyfikację",
+            "Najpierw uzupełnij baterię",
+        ])
+
+    def test_end_of_input_before_approval(self):
+        registry, approved, lines = run_commands(("sprawdz", "wybierz"))
+        self.assertFalse(approved)
+        self.assertEqual(registry.lowest_charge().charge(), 40)
+        self.assertEqual(lines, ["Specyfikacja sprawdzona", "Wybrano P-01"])
 
     def test_replacing_classes_preserves_workflow(self):
-        commands = ("sprawdz", "wybierz", "uzupelnij", "raport", "zatwierdz", "koniec")
-        generic, generic_approved, generic_log = run_commands(commands, make_generic_registry)
+        commands = (
+            "sprawdz", "wybierz", "uzupelnij", "raport", "zatwierdz", "koniec",
+        )
+        generic, generic_approved, generic_log = run_commands(
+            commands, make_generic_registry
+        )
         special, special_approved, special_log = run_commands(commands)
-        prefix = ["Specyfikacja sprawdzona", "Wybrano P-01", "Uzupełniono baterię"]
+        prefix = [
+            "Specyfikacja sprawdzona", "Wybrano P-01", "Uzupełniono baterię",
+        ]
         self.assertEqual(generic_log, [
             *prefix, "T-01: bateria 60%", "P-01: bateria 55%", "Zatwierdzono",
         ])
@@ -147,7 +193,9 @@ class InspectionTests(unittest.TestCase):
         ])
         self.assertTrue(generic_approved)
         self.assertTrue(special_approved)
-        self.assertEqual(generic.lowest_charge().charge(), special.lowest_charge().charge())
+        self.assertEqual(
+            generic.lowest_charge().charge(), special.lowest_charge().charge()
+        )
         self.assertIsInstance(special.lowest_charge(), PressureMeter)
 
     def test_reports_after_approval_and_fresh_runs(self):
@@ -157,10 +205,17 @@ class InspectionTests(unittest.TestCase):
         ))
         self.assertTrue(approved)
         self.assertEqual(first.lowest_charge().charge(), 55)
-        self.assertEqual(lines[3:6], [
-            "Wkład już zużyty", "Zatwierdzono", "Zlecenie jest już zatwierdzone",
-        ])
-        self.assertEqual(lines[-4:-2], lines[-2:])
+        messages = [
+            "Specyfikacja sprawdzona",
+            "Wybrano P-01",
+            "Uzupełniono baterię",
+            "Wkład już zużyty",
+            "Zatwierdzono",
+            "Zlecenie jest już zatwierdzone",
+        ]
+        reports = first.reports()
+        self.assertEqual(lines, messages + reports + reports)
+
         fresh, approved, _ = run_commands(("koniec",))
         self.assertFalse(approved)
         self.assertEqual(fresh.lowest_charge().charge(), 40)

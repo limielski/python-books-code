@@ -36,7 +36,12 @@ def checked_report(device):
     return text
 
 
-for device in (TemperatureMeter("T-01", 21.3), BrokenMeter("B-01", 0), EmptyMeter("E-01", 0)):
+devices = (
+    TemperatureMeter("T-01", 21.3),
+    BrokenMeter("B-01", 0),
+    EmptyMeter("E-01", 0),
+)
+for device in devices:
     try:
         print(checked_report(device))
     except (TypeError, ValueError) as error:

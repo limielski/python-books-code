@@ -1,3 +1,7 @@
+if not __debug__:
+    raise RuntimeError("Ta próba wymaga asercji. Uruchom ją bez optymalizacji.")
+
+
 class Report:
     def report(self):
         return "raport podstawowy"

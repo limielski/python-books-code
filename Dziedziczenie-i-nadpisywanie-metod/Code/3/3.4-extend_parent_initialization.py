@@ -20,7 +20,10 @@ class TemperatureMeter(Meter):
     def __init__(self, label, *, sensor, charge=100, calibration_points=None):
         super().__init__(label, charge=charge)
         self.sensor = sensor
-        self.calibration_points = [] if calibration_points is None else list(calibration_points)
+        if calibration_points is None:
+            self.calibration_points = []
+        else:
+            self.calibration_points = list(calibration_points)
 
 
 meter = TemperatureMeter("T-01", sensor="PT100", charge=80)

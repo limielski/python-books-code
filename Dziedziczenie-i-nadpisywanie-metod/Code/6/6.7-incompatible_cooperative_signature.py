@@ -10,7 +10,10 @@ class MeasurementReport(Report):
 
 class CalibrationReport(Report):
     def sections(self, *, precision=1):
-        return [*super().sections(precision=precision), f"kalibracja ({precision})"]
+        return [
+            *super().sections(precision=precision),
+            f"kalibracja ({precision})",
+        ]
 
 
 class IncompatibleCalibrationReport(Report):
