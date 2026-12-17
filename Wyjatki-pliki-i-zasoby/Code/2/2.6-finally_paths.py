@@ -11,4 +11,4 @@ print(attempt("12"))
 try:
     attempt("brak")
 except ValueError:
-    print("Wyjatek nadal widoczny")
+    print("Wyjątek nadal widoczny")

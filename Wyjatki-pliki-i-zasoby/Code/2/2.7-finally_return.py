@@ -29,7 +29,7 @@ def good():
     try:
         return int("brak")
     finally:
-        print("Sprzatanie")
+        print("Sprzątanie")
 
 
 try:

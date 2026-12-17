@@ -19,5 +19,5 @@ print(narrow_read("brak", "3"))
 try:
     narrow_read("12", "brak")
 except ValueError:
-    print("Bledna poprawka, nie bledny odczyt")
+    print("Błędna poprawka, nie błędny odczyt")
 print(narrow_read("12", "3"))

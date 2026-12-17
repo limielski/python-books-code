@@ -1,7 +1,7 @@
 import subprocess
 import sys
 
-# Ustalony fragment edukacyjny, nie kod od uzytkownika.
+# Ustalony fragment edukacyjny, nie kod od użytkownika.
 source = """def bad(n):
     assert n > 0, "positive amount required"
     return n

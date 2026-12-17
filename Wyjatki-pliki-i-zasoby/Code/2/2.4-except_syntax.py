@@ -1,8 +1,8 @@
-# Kontrolowane fragmenty zrodlowe, nie dane od uzytkownika.
+# Kontrolowane fragmenty źródłowe, nie dane od użytkownika.
 parenthesized = """try:
     int("brak")
 except (ValueError, TypeError):
-    print("Obsluga")
+    print("Obsługa")
 """
 unparenthesized = parenthesized.replace(
     "(ValueError, TypeError)", "ValueError, TypeError"
@@ -13,11 +13,11 @@ with_as = unparenthesized.replace(
 
 for name, source in (
     ("nawiasy", parenthesized),
-    ("bez nawiasow", unparenthesized),
-    ("bez nawiasow z as", with_as),
+    ("bez nawiasów", unparenthesized),
+    ("bez nawiasów z as", with_as),
 ):
     try:
-        compile(source, "<proba>", "exec")
+        compile(source, "<próba>", "exec")
     except SyntaxError:
         print(name, "SyntaxError")
     else:

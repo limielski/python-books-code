@@ -7,6 +7,6 @@ def make_report(text):
     return value * 2
 
 
-print("Poczatek")
+print("Początek")
 print(make_report("12"))
 print("Koniec")

@@ -26,4 +26,4 @@ with TemporaryDirectory() as directory:
         except (IsADirectoryError, UnicodeDecodeError) as error:
             print(type(error).__name__)
     for policy in ("replace", "ignore"):
-        print(policy, repr(path.read_text(encoding="utf-8", errors=policy)))
+        print(policy, ascii(path.read_text(encoding="utf-8", errors=policy)))

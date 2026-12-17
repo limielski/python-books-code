@@ -4,7 +4,7 @@ for text in ("12", "brak", "0", "15"):
     try:
         value = int(text)
     except ValueError:
-        print("Pominieto:", text)
+        print("Pominięto:", text)
         continue
     total += value
     accepted += 1

@@ -12,4 +12,4 @@ print(report("0", "3"))
 try:
     report("12", "brak")
 except ValueError:
-    print("Wyjatek z else")
+    print("Wyjątek z else")

@@ -22,7 +22,7 @@ def thaw(value):
     return value
 
 
-text = '{"crew": [{"name": "Ada", "hp": 100}]}'
+text = '{"devices": [{"name": "M2", "voltage_mv": 735}]}'
 if sys.version_info >= (3, 15):
     state = json.loads(text, object_pairs_hook=frozendict,
                        array_hook=tuple)
@@ -30,10 +30,10 @@ else:
     state = freeze(json.loads(text))
 
 print(type(state).__name__)
-print(type(state["crew"]).__name__)
-print(type(state["crew"][0]).__name__)
+print(type(state["devices"]).__name__)
+print(type(state["devices"][0]).__name__)
 try:
-    state["crew"][0]["hp"] = 0
+    state["devices"][0]["voltage_mv"] = 0
 except TypeError:
     print("Mutation rejected")
 
