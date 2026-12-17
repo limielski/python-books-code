@@ -19,8 +19,10 @@ class Registry:
 registry = Registry()
 first = Reservoir("A1", 60)
 second = Reservoir("A1", 60)
-assert registry.add(first)
-assert not registry.add(first)
-assert registry.add(second)
+added_first = registry.add(first)
+added_duplicate = registry.add(first)
+added_second = registry.add(second)
+assert added_first and added_second
+assert not added_duplicate
 print([reservoir.label for reservoir in registry.reservoirs])
 print(len(registry.reservoirs), registry.reservoirs[0] is registry.reservoirs[1])

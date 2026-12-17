@@ -10,5 +10,6 @@ class Reservoir:
 
 
 reservoir = Reservoir("A1", 90, 120)
-print("Atrybuty wskazane przez składnię:", sorted(Reservoir.__static_attributes__))
+attributes = sorted(Reservoir.__static_attributes__)
+print("Atrybuty wskazane przez składnię:", attributes)
 print("Atrybuty tej instancji:", sorted(vars(reservoir)))

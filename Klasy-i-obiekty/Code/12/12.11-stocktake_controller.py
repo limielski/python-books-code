@@ -41,7 +41,8 @@ def run(read, write):
         if command == "koniec":
             break
         if command == "raport":
-            write(", ".join(f"{r.label}={r.get_stock()}" for r in registry.reservoirs))
+            parts = [f"{r.label}={r.get_stock()}" for r in registry.reservoirs]
+            write(", ".join(parts))
         elif approved:
             write("Zlecenie jest już zatwierdzone")
         elif command == "sprawdz":

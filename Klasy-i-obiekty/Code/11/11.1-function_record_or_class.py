@@ -7,7 +7,8 @@ def stock_after_withdrawal(stock, requested):
 
 
 def updated_record(record, requested):
-    return {**record, "stock": stock_after_withdrawal(record["stock"], requested)}
+    stock = stock_after_withdrawal(record["stock"], requested)
+    return {**record, "stock": stock}
 
 
 class Reservoir:

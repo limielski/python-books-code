@@ -45,7 +45,10 @@ class Reservoir:
             return False
         for index, current in enumerate(self._cartridges):
             if current is cartridge:
-                new_stock = self._stock + cartridge.units
+                units = cartridge.units
+                if type(units) is not int or units <= 0:
+                    return False
+                new_stock = self._stock + units
                 if new_stock > self.capacity:
                     return False
                 self._stock = new_stock

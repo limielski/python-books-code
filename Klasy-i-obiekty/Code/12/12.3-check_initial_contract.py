@@ -39,6 +39,9 @@ def rejects(error_type, operation, *arguments):
     raise AssertionError(f"Oczekiwano {error_type.__name__}")
 
 
+if not __debug__:
+    raise SystemExit("Włącz asercje. Uruchom testy bez -O i -OO.")
+
 assert Reservoir("A1", 0).get_stock() == 0
 assert Reservoir("A1", 100).get_stock() == 100
 rejects(ValueError, Reservoir, " ", 50)

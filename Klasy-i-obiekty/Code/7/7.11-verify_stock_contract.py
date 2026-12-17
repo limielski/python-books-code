@@ -29,6 +29,9 @@ class Reservoir:
         self.stock = min(self.capacity, self.stock + amount)
 
 
+if not __debug__:
+    raise SystemExit("Włącz asercje. Uruchom testy bez -O i -OO.")
+
 reservoir = Reservoir("A1", 30)
 for operation, amount, expected in (
     (reservoir.withdraw, 30, 0),
@@ -39,7 +42,8 @@ for operation, amount, expected in (
     (reservoir.refill, 1, 1),
 ):
     operation(amount)
-    assert reservoir.stock == expected, (operation.__name__, amount, reservoir.stock)
+    details = (operation.__name__, amount, reservoir.stock)
+    assert reservoir.stock == expected, details
     assert 0 <= reservoir.stock <= reservoir.capacity
 
 for operation in (reservoir.withdraw, reservoir.refill):

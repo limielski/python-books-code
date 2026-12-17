@@ -58,27 +58,39 @@ class Registry:
         return True
 
 
+if not __debug__:
+    raise SystemExit("Włącz asercje. Uruchom testy bez -O i -OO.")
+
 registry = Registry()
 first = Reservoir("A1", 90)
 second = Reservoir("B1", 40)
-assert registry.add(first)
-assert registry.add(second)
-assert not registry.add(second)
+added_first = registry.add(first)
+added_second = registry.add(second)
+added_again = registry.add(second)
+assert added_first and added_second and not added_again
 
 cartridge = Cartridge("W-01", 20)
 twin = Cartridge("W-01", 20)
-assert first.add_cartridge(cartridge)
-assert first.add_cartridge(twin)
-before = (first.stock, tuple(first.cartridges), cartridge._owner, cartridge._used)
-assert not first.use(cartridge)
-assert (first.stock, tuple(first.cartridges), cartridge._owner, cartridge._used) == before
+added_original = first.add_cartridge(cartridge)
+added_twin = first.add_cartridge(twin)
+assert added_original and added_twin
+before = (first.stock, tuple(first.cartridges),
+          cartridge._owner, cartridge._used)
+used_over_limit = first.use(cartridge)
+assert not used_over_limit
+after = (first.stock, tuple(first.cartridges),
+         cartridge._owner, cartridge._used)
+assert after == before
 
-assert not second.use(cartridge)
-assert not second.add_cartridge(cartridge)
+used_by_other = second.use(cartridge)
+added_to_other = second.add_cartridge(cartridge)
+assert not used_by_other and not added_to_other
 first.withdraw(10)
-assert first.use(twin)
-assert first.stock == 100
+used_twin = first.use(twin)
+assert used_twin and first.stock == 100
 assert len(first.cartridges) == 1 and first.cartridges[0] is cartridge
-assert not first.use(twin) and not second.add_cartridge(twin)
+used_again = first.use(twin)
+added_after_use = second.add_cartridge(twin)
+assert not used_again and not added_after_use
 assert second.stock == 40
 print("Sprawdzono: własność, tożsamość wkładu, granicę i stan po odmowie")

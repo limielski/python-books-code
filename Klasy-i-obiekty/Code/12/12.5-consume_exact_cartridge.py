@@ -45,7 +45,10 @@ class Reservoir:
             return False
         for index, current in enumerate(self._cartridges):
             if current is cartridge:
-                new_stock = self._stock + cartridge.units
+                units = cartridge.units
+                if type(units) is not int or units <= 0:
+                    return False
+                new_stock = self._stock + units
                 if new_stock > self.capacity:
                     return False
                 self._stock = new_stock
@@ -75,8 +78,9 @@ class Cartridge:
 reservoir = Reservoir("A1", 85)
 first = Cartridge("W-01", 20)
 second = Cartridge("W-01", 20)
-assert reservoir.add_cartridge(first)
-assert reservoir.add_cartridge(second)
+added_first = reservoir.add_cartridge(first)
+added_second = reservoir.add_cartridge(second)
+assert added_first and added_second
 print(reservoir.use(second), reservoir.get_stock())
 reservoir.withdraw(5)
 print(reservoir.use(second), reservoir.get_stock())

@@ -8,13 +8,16 @@ class MeasurementStation:
 
 first = MeasurementStation("A")
 second = MeasurementStation("B")
-print(MeasurementStation.created_count, first.created_count, second.created_count)
+print(MeasurementStation.created_count,
+      first.created_count, second.created_count)
 
 first.created_count += 10
-print(MeasurementStation.created_count, first.created_count, second.created_count)
+print(MeasurementStation.created_count,
+      first.created_count, second.created_count)
 
 third = MeasurementStation("C")
-print(MeasurementStation.created_count, first.created_count, third.created_count)
+print(MeasurementStation.created_count,
+      first.created_count, third.created_count)
 
 del first.created_count
 print(first.created_count)

@@ -23,6 +23,10 @@ lub oczekiwany wynik ma w książce osobny podpis.
 - W R09 listing 9.12 sprawdza własność i jednorazowe użycie wkładu oraz zachowanie po odmowie.
 - W R10 listing 10.10 pokazuje zmianę wewnętrznej historii przez alias. 10.11 to ćwiczenie o zależności zapasu i pojemności.
 - W R11 listing 11.1 zawiera całe studium D01, a 11.2 porównuje zastosowanie `copy.replace()` i `_replace()` do nazwanego rekordu.
-- W R12 listing 12.9 definiuje model, 12.11 uruchamia interaktywny program, a 12.13 weryfikuje model oraz całe przebiegi bez terminala. Uruchamiaj te pliki z katalogu tomu poleceniami `python3 Code/12/12.9-stocktake_model.py`, `python3 Code/12/12.11-stocktake_controller.py` i `python3 Code/12/12.13-verify_stocktake.py`. Trzy pliki powinny znajdować się w tym samym katalogu. Zwykłe uruchomienie prób zachowuje aktywne asercje.
+- W R12 listing 12.9 definiuje model, 12.11 uruchamia interaktywny program, a 12.12 weryfikuje model oraz całe przebiegi bez terminala. Uruchamiaj te pliki z katalogu tomu poleceniami `python3 Code/12/12.9-stocktake_model.py`, `python3 Code/12/12.11-stocktake_controller.py` i `python3 Code/12/12.12-verify_stocktake.py`. Trzy pliki powinny znajdować się w tym samym katalogu. Weryfikacja obejmuje też uszkodzenie ilości materiału przez alias wkładu.
+
+Programy sprawdzające 7.11, 9.12, 12.3 i 12.12 wymagają aktywnych asercji.
+Uruchamiaj je bez opcji `-O` i `-OO` oraz bez zmiennej `PYTHONOPTIMIZE`.
+Jeśli asercje są wyłączone, program przerwie próbę z wyjaśnieniem.
 
 Identyfikatory doświadczeń E01–E20, M01–M02 i D01 odpowiadają spisowi tomu.

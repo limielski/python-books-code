@@ -52,7 +52,9 @@ class Registry:
 registry = Registry()
 first = Reservoir("A1", 50)
 second = Reservoir("B1", 40)
-assert registry.add(first) and registry.add(second)
+added_first = registry.add(first)
+added_second = registry.add(second)
+assert added_first and added_second
 selected = registry.lowest()
 assert selected is second
 selected.withdraw(10)

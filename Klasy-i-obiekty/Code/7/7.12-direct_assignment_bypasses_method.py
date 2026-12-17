@@ -29,7 +29,6 @@ class Reservoir:
         self.stock = min(self.capacity, self.stock + amount)
 
 
-
 reservoir = Reservoir("A1", 40)
 reservoir.withdraw(45)
 print("Po wywołaniu metody:", reservoir.stock)
