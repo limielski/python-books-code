@@ -1,6 +1,7 @@
 from contextlib import contextmanager
 from copy import copy
 from inspect import getgeneratorstate
+from io import StringIO
 from itertools import batched, count, groupby, islice, pairwise, takewhile, tee
 from pathlib import Path
 from runpy import run_path
@@ -160,6 +161,12 @@ class IterationTests(unittest.TestCase):
             next(wrong())
         self.assertIsInstance(failure.exception.__cause__, StopIteration)
 
+    def test_e04_empty_render_is_data(self):
+        trace = []
+        values = TRACE["format_readings"]([0, 1], lambda i: str(i) if i else "", trace)
+        self.assertEqual(list(values), ["", "1"])
+        self.assertEqual(trace[-1], "koniec")
+
     def test_e05_all_four_states_and_empty(self):
         states = []
 
@@ -194,6 +201,10 @@ class IterationTests(unittest.TestCase):
         self.assertEqual((next(a), next(b)), ((1, 18), (1, 24)))
         self.assertEqual(list(a), [])
         self.assertEqual(list(b), [])
+
+    def test_e06_false_values_keep_their_numbers(self):
+        result = list(NUMBER["numbered"]([0, "", 3]))
+        self.assertEqual(result, [(1, 0), (2, ""), (3, 3)])
 
     def test_e07_two_passes_and_remaining_values(self):
         self.assertEqual(REPORT["twice"]([18, 24, 18]), (3, 18))
@@ -234,6 +245,12 @@ class IterationTests(unittest.TestCase):
         self.assertEqual(saved, [{"value": 20}])
         views = iter([(18, 24), (99,)])
         self.assertEqual(REPORT["from_factory"](lambda: iter(next(views))), (2, 99))
+
+    def test_e08_second_cursor_reads_just_one(self):
+        cursors = [Traced([10, 20]) for _ in range(2)]
+        source = iter(cursors)
+        self.assertEqual(REPORT["from_factory"](lambda: next(source)), (2, 10))
+        self.assertEqual(cursors[1].trace.count("next"), 1)
 
     def test_tee_retains_unread_prefix_for_second_reader(self):
         source = Traced([18, 24, 18])
@@ -301,6 +318,20 @@ class PipelineTests(unittest.TestCase):
         source = iter([2, 0, 3])
         self.assertFalse(all(source))
         self.assertEqual(next(source), 3)
+
+    def test_e09_eager_order(self):
+        records = ["WARN: B", "INFO", "WARN: A"]
+        result = FLOW["eager_warnings"](records, keep_warning, str)
+        self.assertEqual(result, ["WARN: B", "WARN: A"])
+
+    def test_e10_limit_is_an_integer_but_not_a_boolean(self):
+        with self.assertRaises(TypeError):
+            FLOW["first_warnings"]([1], bool, str, True)
+
+    def test_e10_first_warnings_leaves_the_next_match(self):
+        cursor = iter([1, 2])
+        self.assertEqual(FLOW["first_warnings"](cursor, bool, str, 1), ["1"])
+        self.assertEqual(next(cursor), 2)
 
     def test_expression_outer_iter_and_late_binding(self):
         source = Traced([1, 2])
@@ -393,6 +424,28 @@ class DelegationTests(unittest.TestCase):
         direct.send(9)
         self.assertEqual(direct.close(), 9)
 
+    def test_e12_adjustment_is_cumulative(self):
+        g = DELEGATE["calibrator"]()
+        self.addCleanup(g.close)
+        self.assertEqual(next(g), 0)
+        self.assertEqual(g.send(2), 2)
+        self.assertEqual(g.send(3), 5)
+
+    def test_e12_only_value_error_resets(self):
+        g = DELEGATE["calibrator"]()
+        self.addCleanup(g.close)
+        next(g)
+        with self.assertRaises(TypeError):
+            g.throw(TypeError("inna przyczyna"))
+
+    def test_e11_inspect_log_reads_on_demand(self):
+        first, second = map(DELEGATE["Reading"], [11, 12])
+        cursor = iter([first, second])
+        g = DELEGATE["inspect_log"](cursor)
+        self.addCleanup(g.close)
+        self.assertEqual(next(g), first)
+        self.assertEqual(next(cursor), second)
+
     def test_yield_during_close_is_a_runtime_error(self):
         def wrong():
             try:
@@ -438,6 +491,10 @@ class FileTests(FileFixture, unittest.TestCase):
         with self.assertRaises(UnicodeDecodeError):
             next(FILE["iter_lines"](self.path, self.open))
         self.assertTrue(self.handles[0].closed)
+
+    def test_e13_warning_prefix_and_spaces(self):
+        lines = ["INFO: WARN: A", "WARNING: B", "WARN: C "]
+        self.assertEqual(list(FILE["iter_warnings"](lines)), ["WARN: C "])
 
     def test_e14_break_needs_explicit_close(self):
         with FILE["open_warning_review"](self.path, self.open) as review:
@@ -499,6 +556,20 @@ class FailureTests(unittest.TestCase):
         stream.close()
         self.assertEqual(snapshot, (18, 24))
         self.assertEqual(effects, [18, 99])
+
+    def test_e16_predicate_accepts_zero(self):
+        self.assertEqual(list(ERROR["selected"]([0], lambda _: True)), [0])
+
+    def test_e16_preserve_iterator_construction_error(self):
+        failure = ERROR["StageError"]("źródło", 4)
+
+        class Broken:
+            def __iter__(self):
+                raise failure
+
+        with self.assertRaises(ERROR["StageError"]) as caught:
+            next(ERROR["guard_stage"]("filtr", Broken()))
+        self.assertIs(caught.exception, failure)
 
     def test_e16_error_in_iter_and_error_in_next(self):
         class BrokenIter:
@@ -577,6 +648,49 @@ class ProjectTests(FileFixture, unittest.TestCase):
         result = PROJECT["preview"](first(), self.path, 1, opener=self.open)
         self.assertEqual((result.items, result.status), (("A:1 WARN: A",), "limit"))
         self.assertEqual(self.handles, [])
+
+    def test_e17_file_prefix_and_spaces(self):
+        data = "INFO: WARN: A\nWARNING: B\n WARN: C\nWARN: D \n"
+        result = PROJECT["preview"](
+            [], Path("f"), 4, opener=lambda _: StringIO(data)
+        )
+        self.assertEqual(result.items, ("f:4 WARN: D ",))
+        self.assertEqual(result.status, "exhausted")
+
+    def test_e17_preview_keeps_order_and_calls_once(self):
+        events = [
+            PROJECT["Event"]("r", n, "WARN: " + v)
+            for n, v in enumerate("BA", 1)
+        ]
+        selected, formatted = [], []
+
+        def keep(event):
+            selected.append(event)
+            return True
+
+        def render(event):
+            formatted.append(event)
+            return event.text
+
+        result = PROJECT["preview"](
+            events, Path("f"), 2, keep=keep, format_event=render
+        )
+        self.assertEqual(result.items, ("WARN: B", "WARN: A"))
+        self.assertEqual(selected, events)
+        self.assertEqual(formatted, events)
+
+    def test_e18_no_second_file_read(self):
+
+        class OneLine(StringIO):
+            def __next__(self):
+                if self.tell():
+                    raise AssertionError("dodatkowy odczyt")
+                return super().__next__()
+
+        stream = OneLine("WARN: A\nWARN: B\n")
+        result = PROJECT["preview"]([], Path("f"), 1, opener=lambda _: stream)
+        self.assertEqual(result.items, ("f:1 WARN: A",))
+        self.assertTrue(stream.closed)
 
     def test_e18_exact_limit_is_not_exhaustion_and_file_closes(self):
         for limit, status in ((1, "limit"), (2, "limit"), (3, "exhausted")):

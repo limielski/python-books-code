@@ -20,4 +20,5 @@ assert following == ["C", "A", "B", "C", "A"]
 assert seen == ["A", "B", "C"]
 print("Następne pięć:", following, "Pobrano ze źródła:", seen)
 
-assert list(islice(cycle(()), 3)) == []
+empty = list(islice(cycle(()), 3))
+assert empty == []

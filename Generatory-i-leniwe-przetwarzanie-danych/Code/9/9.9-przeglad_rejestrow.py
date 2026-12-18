@@ -97,5 +97,7 @@ def preview(
                 try:
                     items.append(format_event(event))
                 except Exception as exc:
-                    raise ReviewError("format", event.source, event.line) from exc
+                    raise ReviewError(
+                        "format", event.source, event.line
+                    ) from exc
     return Preview(tuple(items), "limit")

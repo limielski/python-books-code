@@ -12,7 +12,9 @@ def render_all[T](source: Iterable[T], render: Callable[[T], str]) -> list[str]:
     return [render(item) for item in source]
 
 
-def render_lazily[T](source: Iterable[T], render: Callable[[T], str]) -> Iterator[str]:
+def render_lazily[T](
+    source: Iterable[T], render: Callable[[T], str]
+) -> Iterator[str]:
     return map(render, source)
 
 
