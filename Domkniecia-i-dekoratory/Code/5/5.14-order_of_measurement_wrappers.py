@@ -26,13 +26,23 @@ def compare(*, fail=False):
     mode = around("tryb", events)
     manual = log(mode(read))
 
-    @mode
     @log
+    @mode
     def decorated():
         return read()
 
+    @mode
+    @log
+    def reversed_order():
+        return read()
+
     assert events == []
-    for action, outer, inner in ((manual, "log", "tryb"), (decorated, "tryb", "log")):
+    cases = [
+        (manual, "log", "tryb"),
+        (decorated, "log", "tryb"),
+        (reversed_order, "tryb", "log"),
+    ]
+    for action, outer, inner in cases:
         events.clear()
         expected = [f"START {outer}", f"START {inner}", "odczyt"]
         try:
@@ -46,6 +56,9 @@ def compare(*, fail=False):
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Uruchom bez opcji -O i -OO.")
+
     compare()
     compare(fail=True)
     print("E09–E10 OK")

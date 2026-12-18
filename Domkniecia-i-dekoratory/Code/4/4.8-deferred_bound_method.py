@@ -22,15 +22,20 @@ class Station:
         return self.values
 
 
-if __name__ == "__main__":
+def check():
     north, south = Station(), Station()
     log = []
-    original = north.read
+    read = north.read
+    original = read
     read = defer(original, log.append)
+    assert read is not original
     assert log == [] and north.calls == 0
-    assert read() is north.values
+    result = read()
+    assert result is north.values
     assert log == ["START", "KONIEC"] and north.calls == 1
-    assert original() is north.values and north.calls == 2
+    direct = original()
+    assert direct is result and north.calls == 2
+    assert log == ["START", "KONIEC"]
     assert north.read.__func__ is Station.read and north.read.__self__ is north
     assert south.calls == 0
 
@@ -44,4 +49,11 @@ if __name__ == "__main__":
         assert log == ["START"]
     else:
         raise AssertionError("brak argumentu powinien wywołać błąd")
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Uruchom bez opcji -O i -OO.")
+
+    check()
     print("E07–E08 OK")

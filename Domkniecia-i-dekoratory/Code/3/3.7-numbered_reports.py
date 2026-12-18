@@ -16,23 +16,30 @@ def make_reporter(label, emit):
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Uruchom bez opcji -O i -OO.")
+
     log = []
     a, count_a = make_reporter("Północ", log.append)
     b, count_b = make_reporter("Północ", log.append)
     assert a is not b and log == []
     data = [42]
     read = lambda: data[0]
-    assert a(read) == "Północ 1: 42"
+    text = a(read)
+    assert text == "Północ 1: 42"
     data[0] = 43
-    assert a(read) == "Północ 2: 43"
-    assert b(read) == "Północ 1: 43"
+    text = a(read)
+    assert text == "Północ 2: 43"
+    text = b(read)
+    assert text == "Północ 1: 43"
     try:
         a(lambda: data[8])
     except IndexError:
         assert count_a() == 2 and count_b() == 1
     else:
         raise AssertionError("licznik nie może uznać błędu za sukces")
-    assert a(read) == "Północ 3: 43"
+    text = a(read)
+    assert text == "Północ 3: 43"
 
     def reject_end(message):
         if message == "KONIEC":

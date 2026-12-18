@@ -20,6 +20,9 @@ def announcements(channel, repetitions=1, *, emit):
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Uruchom bez opcji -O i -OO.")
+
     log, calls, readings = [], [], [42]
 
     def read():

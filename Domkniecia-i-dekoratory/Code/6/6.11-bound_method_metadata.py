@@ -28,6 +28,9 @@ def traced(action):
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Uruchom bez opcji -O i -OO.")
+
     meter = Meter()
     read, adjusted = meter.read, meter.adjusted
     plain_read, plain_adjusted = map(no_arguments, (read, adjusted))

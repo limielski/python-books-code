@@ -20,16 +20,23 @@ class Station:
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Uruchom bez opcji -O i -OO.")
+
     station = Station()
     routine = station.all_readings
+    assert station.calls == 0
     log = []
     log.append("START dane")
     readings = routine()
+    assert station.calls == 1
     log.append("KONIEC dane")
     assert readings is station.readings
     log.clear()
-    assert run_with_log(routine, "dane", log.append) is readings
-    assert run_with_log(station.title, "tytuł", log.append) == "Temperatura"
+    again = run_with_log(routine, "dane", log.append)
+    assert again is readings and station.calls == 2
+    title = run_with_log(station.title, "tytuł", log.append)
+    assert title == "Temperatura"
     assert log == ["START dane", "KONIEC dane", "START tytuł", "KONIEC tytuł"]
     assert station.calls == 3 and readings == [18, 20]
 
@@ -39,7 +46,8 @@ if __name__ == "__main__":
         raise failure
 
     log.clear()
-    assert run_with_log(lambda: None, "kontrola", log.append) is None
+    result = run_with_log(lambda: None, "kontrola", log.append)
+    assert result is None
     assert log == ["START kontrola", "KONIEC kontrola"]
     log.clear()
     try:
