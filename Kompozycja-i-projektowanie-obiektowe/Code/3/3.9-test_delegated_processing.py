@@ -1,6 +1,8 @@
 import pytest
 
-from processing_station import Calibration, PartialFailure, ProcessingStation, ReferenceReading
+from processing_station import (
+    Calibration, PartialFailure, ProcessingStation, ReferenceReading,
+)
 from sample_storage import Sample, SampleStore
 
 
@@ -36,3 +38,20 @@ def test_failure_after_local_effect_keeps_the_sample_but_not_old_state(prepared)
         station.process(sample, PartialFailure())
     assert station.value == 40
     assert station.store.snapshot()[0] is sample
+
+
+def test_both_endpoints_are_valid(prepared):
+    station, _ = prepared
+    for value in (100, 0):
+        station.set_value(value)
+        assert station.value == value
+
+
+def test_foreign_sample_cannot_change_the_reading(prepared):
+    station, own = prepared
+    foreign = Sample(own.name, own.value)
+    with pytest.raises(ValueError, match="egzemplarza"):
+        station.process(foreign, ReferenceReading())
+    assert station.value == 0
+    assert len(station.store.snapshot()) == 1
+    assert station.store.snapshot()[0] is own

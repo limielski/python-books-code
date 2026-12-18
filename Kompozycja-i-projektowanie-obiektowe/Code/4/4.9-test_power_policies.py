@@ -74,3 +74,11 @@ def test_refusal_of_policy_result_does_not_record_power_use(bad):
     with pytest.raises(ValueError, match="kontrakt"):
         controller.run(6)
     assert controller.used == 0
+
+
+def test_policy_can_choose_zero_when_energy_is_available():
+    policy = Mock(return_value=0)
+    controller = PowerController(policy)
+    assert controller.run(6) == 0
+    policy.assert_called_once_with(6)
+    assert controller.used == 0

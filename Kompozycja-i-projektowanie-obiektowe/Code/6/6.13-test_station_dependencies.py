@@ -45,7 +45,8 @@ def test_receivers_can_be_new_disabled_or_explicitly_shared():
     left.register(Sample("C", 42))
 
     assert first.receiver == ["A"] and second.receiver == []
-    assert first.receiver is not second.receiver and first.store is not second.store
+    assert first.receiver is not second.receiver
+    assert first.store is not second.store
     assert disabled.receiver is None and disabled.report() == ("B",)
     assert left.receiver is right.receiver is shared and right.receiver == ["C"]
 
@@ -58,3 +59,11 @@ def test_two_stations_may_share_the_same_store_without_sharing_logs():
     assert second.receiver == []
     with pytest.raises(TypeError, match="wymaga magazynu"):
         Station(store=None)
+
+
+def test_report_preserves_the_order_of_all_entries():
+    station = build_station(receiver=None)
+    station.register(Sample("B", 40))
+    station.register(Sample("A", 43))
+    assert station.report() == ("B", "A")
+    assert station.receiver is None

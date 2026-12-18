@@ -14,6 +14,9 @@ def test_shared_contract_of_both_stores(store):
     sample, foreign = Sample("K-1", 42), Sample("K-1", 42)
     store.add(sample)
     store.add(sample)
+    assert sample == foreign and sample is not foreign
+    assert store.contains(sample)
+    assert not store.contains(foreign)
     with pytest.raises(ValueError, match="egzemplarza"):
         store.remove(foreign)
     assert len(store.snapshot()) == 2

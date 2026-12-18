@@ -53,9 +53,9 @@ def test_sharing_a_stateful_policy_shares_the_sequence():
     assert [first.read(40), second.read(40), first.read(40)] == [42, 44, 42]
 
 
-@pytest.mark.parametrize("bad", [True, -1])
-def test_bad_input_leaves_the_next_decision_untouched(bad):
+@pytest.mark.parametrize("bad,error", [(True, TypeError), (-1, ValueError)])
+def test_bad_input_leaves_the_next_decision_untouched(bad, error):
     calibrator = Calibrator(AlternateCalibration())
-    with pytest.raises((TypeError, ValueError)):
+    with pytest.raises(error):
         calibrator.read(bad)
     assert calibrator.read(40) == 42

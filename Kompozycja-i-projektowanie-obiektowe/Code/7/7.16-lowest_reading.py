@@ -3,7 +3,8 @@ from sample_storage import SampleStore, consume
 
 class ListReadings(SampleStore):
     def least(self):
-        return min(self.snapshot(), key=lambda sample: sample.value, default=None)
+        return min(self.snapshot(), key=lambda sample: sample.value,
+                   default=None)
 
 
 class NumberedReadings:
@@ -19,7 +20,8 @@ class NumberedReadings:
         return tuple(self._samples.values())
 
     def least(self):
-        return min(self._samples.values(), key=lambda sample: sample.value, default=None)
+        return min(self._samples.values(), key=lambda sample: sample.value,
+                   default=None)
 
     def contains(self, sample):
         return any(item is sample for item in self._samples.values())

@@ -65,7 +65,8 @@ def test_new_configuration_does_not_share_mutable_components():
     first, second = Station(updated), Station(updated)
 
     first.battery[0] = 90
-    assert first.record(42)
+    assert first.record(42) is True
+    assert first.records == [42]
 
     assert original.recorder is False and updated.recorder is True
     assert second.battery == [100] and second.records == []
@@ -78,3 +79,8 @@ def test_new_configuration_does_not_share_mutable_components():
 def test_config_requires_bool(invalid):
     with pytest.raises(TypeError, match="wartości logicznych"):
         Equipment(recorder=invalid)
+
+
+def test_battery_flag_rejects_an_integer():
+    with pytest.raises(TypeError):
+        Equipment(battery=1)

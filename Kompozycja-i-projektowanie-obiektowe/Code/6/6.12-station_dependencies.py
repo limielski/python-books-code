@@ -2,7 +2,10 @@ import builtins
 
 from sample_storage import SampleStore
 
-MISSING = builtins.sentinel("MISSING") if hasattr(builtins, "sentinel") else object()
+if hasattr(builtins, "sentinel"):
+    MISSING = builtins.sentinel("MISSING")
+else:
+    MISSING = object()
 
 
 class Station:

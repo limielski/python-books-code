@@ -57,3 +57,18 @@ def test_store_isolation_allows_intentional_object_sharing():
     first.remove(item)
     assert first.snapshot() == ()
     assert second.snapshot()[0] is item
+
+
+def test_consuming_the_second_of_two_equal_samples():
+    first = Sample("K-1", 42)
+    second = Sample("K-1", 42)
+    store = SampleStore()
+    store.add(first)
+    store.add(second)
+    seen = []
+
+    consume(store, second, seen.append)
+
+    assert len(seen) == 1 and seen[0] is second
+    assert len(store.snapshot()) == 1
+    assert store.snapshot()[0] is first

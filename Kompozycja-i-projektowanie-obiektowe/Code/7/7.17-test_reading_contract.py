@@ -2,7 +2,9 @@ from unittest.mock import Mock
 
 import pytest
 
-from lowest_reading import ListReadings, NumberedReadings, choose_by_representation, use_lowest
+from lowest_reading import (
+    ListReadings, NumberedReadings, choose_by_representation, use_lowest,
+)
 from sample_storage import Sample
 
 
@@ -46,3 +48,16 @@ def test_refusal_retains_lowest_entry(store):
         use_lowest(store, Mock(side_effect=error))
     assert caught.value is error
     assert store.snapshot()[0] is sample
+
+
+def test_ties_follow_arrival_order_even_for_different_names(store):
+    highest = Sample("X", 45)
+    first, second = Sample("B", 39), Sample("A", 39)
+    for sample in (highest, first, second):
+        store.add(sample)
+
+    seen = []
+    assert use_lowest(store, seen.append) is first
+    assert use_lowest(store, seen.append) is second
+    assert len(seen) == 2 and seen[0] is first and seen[1] is second
+    assert store.snapshot() == (highest,)
