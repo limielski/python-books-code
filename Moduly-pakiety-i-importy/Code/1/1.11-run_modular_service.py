@@ -2,13 +2,17 @@ import zespol
 from stanowisko import Station
 from wklad import ChargePack
 
+if not __debug__:
+    raise SystemExit("Uruchom bez -O i -OO")
+
 make_group = zespol.make_group
 assert zespol.Station is Station
 
 
 def main():
     group = make_group()
-    selected, second = group.members()
+    members = group.members()
+    selected = members[0]
     assert group.lowest_charge() is selected
     print("Remis:", group.lowest_charge().label)
 
@@ -24,11 +28,14 @@ def main():
     print("Zużycie:", accepted, selected.charge, retry)
 
     repeated = group.add(selected)
-    assert not repeated and group.members() == (selected, second)
+    assert not repeated and group.members() == members
     print("Powtórne dodanie:", repeated, len(group.members()))
 
     fresh = make_group()
-    assert fresh.members()[0] is not selected
+    new_members = fresh.members()
+    assert len(new_members) == len(members)
+    for index, station in enumerate(members):
+        assert new_members[index] is not station
     print("Raport:", group.reports())
     print("Świeży skład:", fresh.reports())
 

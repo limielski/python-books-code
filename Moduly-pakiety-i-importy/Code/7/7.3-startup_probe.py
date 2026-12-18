@@ -16,6 +16,9 @@ def run(python, *args, cwd):
     return result.stdout.strip()
 
 
+if not __debug__:
+    raise SystemExit("Uruchom bez -O i -OO")
+
 def main():
     with TemporaryDirectory() as name:
         work = Path(name).resolve()

@@ -2,6 +2,9 @@ from contextlib import redirect_stdout
 from io import StringIO
 
 
+if not __debug__:
+    raise SystemExit("Uruchom bez -O i -OO")
+
 observed = StringIO()
 with redirect_stdout(observed):
     import start_stanowisk

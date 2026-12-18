@@ -16,7 +16,10 @@ else:
     def describe(station: "Station"):
         return station.report()
 
-print("Moduł modelu załadowany:", "t7r03_service.model.stanowisko" in sys.modules)
+print(
+    "Moduł modelu załadowany:",
+    "t7r03_service.model.stanowisko" in sys.modules,
+)
 try:
     get_type_hints(describe)
 except NameError as error:

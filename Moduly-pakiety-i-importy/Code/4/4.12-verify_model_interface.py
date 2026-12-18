@@ -5,6 +5,9 @@ from t7r03_service.model import Station, make_group
 from t7r03_service.model.stanowisko import Station as DefinedStation
 from t7r03_service.model.zespol import Station as RegistryStation
 
+if not __debug__:
+    raise SystemExit("Uruchom bez -O i -OO")
+
 group = make_group()
 assert Station is DefinedStation is RegistryStation
 assert type(group.members()[0]) is Station

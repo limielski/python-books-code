@@ -5,6 +5,9 @@ import sys
 from t7r03_service.cli import main
 from t7r03_service.serwis import start
 
+if not __debug__:
+    raise SystemExit("Uruchom bez -O i -OO")
+
 def capture(action):
     stdout = StringIO()
     with redirect_stdout(stdout):
@@ -15,7 +18,11 @@ assert "t7r03_service.raport_stanowiska" not in sys.modules
 first_code, first_log = capture(lambda: main(["--station"]))
 second_code, second_log = capture(lambda: main([]))
 assert first_code == second_code == 0
-assert first_log == ["Start: 2", "Załadowano raport stanowiska", "Stanowisko: A: 40"]
+assert first_log == [
+    "Start: 2",
+    "Załadowano raport stanowiska",
+    "Stanowisko: A: 40",
+]
 assert second_log == ["Start: 2"]
 assert "t7r03_service.raport_stanowiska" in sys.modules
 assert "t7r03_service.raport_zespolu" not in sys.modules

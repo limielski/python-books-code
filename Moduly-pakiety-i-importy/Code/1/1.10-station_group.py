@@ -20,7 +20,11 @@ class StationGroup:
         return [station.report() for station in self._stations]
 
     def lowest_charge(self):
-        return min(self._stations, key=lambda station: station.charge, default=None)
+        return min(
+            self._stations,
+            key=lambda station: station.charge,
+            default=None,
+        )
 
 
 def make_group():

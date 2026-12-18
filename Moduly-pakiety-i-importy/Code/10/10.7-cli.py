@@ -8,7 +8,11 @@ def main(args=None):
     parser = argparse.ArgumentParser(description="Laboratorium pomiarowe")
     parser.add_argument("--summary", action="store_true", help="pokaż średnią")
     parser.add_argument("--total", action="store_true", help="pokaż sumę")
-    parser.add_argument("--extra-reading", action="store_true", help="dopisz trzeci pomiar")
+    parser.add_argument(
+        "--extra-reading",
+        action="store_true",
+        help="dopisz trzeci pomiar",
+    )
     options = parser.parse_args(args)
     meter = make_meter()
     for line in measure(meter, [40, 41]):
