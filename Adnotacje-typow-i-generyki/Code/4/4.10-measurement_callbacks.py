@@ -22,7 +22,10 @@ def choose_level(available: int, policy: Policy, notify: Receiver) -> int:
     return result
 
 
-def first_satisfying(samples: Iterable[Sample], accept: Callable[[Sample], bool]) -> Sample | None:
+def first_satisfying(
+    samples: Iterable[Sample],
+    accept: Callable[[Sample], bool],
+) -> Sample | None:
     if not callable(accept):
         raise TypeError("Predykat musi być wywoływalny")
     for sample in samples:
@@ -31,7 +34,10 @@ def first_satisfying(samples: Iterable[Sample], accept: Callable[[Sample], bool]
     return None
 
 
-def announced[**P, R](function: Callable[P, R], begin: Callable[[], None]) -> Callable[P, R]:
+def announced[**P, R](
+    function: Callable[P, R],
+    begin: Callable[[], None],
+) -> Callable[P, R]:
     @wraps(function)
     def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
         begin()

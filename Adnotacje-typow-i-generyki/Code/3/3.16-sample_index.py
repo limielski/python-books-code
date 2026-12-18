@@ -12,7 +12,8 @@ def group(samples: Iterable[Sample]) -> Mapping[str, tuple[Sample, ...]]:
     working: dict[str, list[Sample]] = {}
     for sample in samples:
         working.setdefault(sample.name, []).append(sample)
-    return MappingProxyType({name: tuple(items) for name, items in working.items()})
+    groups = {name: tuple(items) for name, items in working.items()}
+    return MappingProxyType(groups)
 
 
 def first_measurement(samples: Sequence[Sample]) -> tuple[str, int] | None:
@@ -21,5 +22,7 @@ def first_measurement(samples: Sequence[Sample]) -> tuple[str, int] | None:
     return samples[0].name, samples[0].value
 
 
-def find_group(index: Mapping[str, tuple[Sample, ...]], name: str) -> tuple[Sample, ...]:
+def find_group(
+    index: Mapping[str, tuple[Sample, ...]], name: str
+) -> tuple[Sample, ...]:
     return index.get(name, ())

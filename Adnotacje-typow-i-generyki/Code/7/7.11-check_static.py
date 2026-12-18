@@ -10,9 +10,10 @@ import sys
 def main() -> int:
     root = Path(__file__).resolve().parent
     invalid = root / "types_bad.py"
+    lines = invalid.read_text(encoding="utf-8").splitlines()
     expected = Counter(
         (invalid.name, number, code)
-        for number, line in enumerate(invalid.read_text(encoding="utf-8").splitlines(), 1)
+        for number, line in enumerate(lines, 1)
         if "# expect:" in line
         for code in line.split("# expect:", 1)[1].split()
     )
@@ -22,15 +23,22 @@ def main() -> int:
         common = [
             sys.executable, "-m", "mypy", "--strict", "--no-incremental",
             "--cache-dir", os.devnull, "--no-sqlite-cache",
-            "--config-file", str(config), "--no-error-summary", "--no-color-output",
+            "--config-file", str(config),
+            "--no-error-summary", "--no-color-output",
             "--show-error-codes", "--python-version",
             f"{sys.version_info.major}.{sys.version_info.minor}",
         ]
+        modules = [
+            "types_ok.py", "sample_index.py",
+            "sample_records.py", "validated_pipeline.py",
+        ]
         good = subprocess.run(
-            [*common, "types_ok.py", "sample_index.py", "sample_records.py", "validated_pipeline.py"], cwd=root, text=True, capture_output=True, timeout=30
+            [*common, *modules], cwd=root,
+            text=True, capture_output=True, timeout=30,
         )
         bad = subprocess.run(
-            [*common, invalid.name], cwd=root, text=True, capture_output=True, timeout=30
+            [*common, invalid.name], cwd=root,
+            text=True, capture_output=True, timeout=30,
         )
     pattern = re.compile(r"^(.+?):(\d+): error: .* \[([\w-]+)\]$")
     found: Counter[tuple[str, int, str]] = Counter()
@@ -45,7 +53,10 @@ def main() -> int:
     if good.returncode != 0 or good.stdout.strip() or good.stderr.strip():
         print(good.stdout, good.stderr, file=sys.stderr)
         return 1
-    if bad.returncode != 1 or bad.stderr.strip() or unexpected or found != expected:
+    if (
+        bad.returncode != 1 or bad.stderr.strip()
+        or unexpected or found != expected
+    ):
         print("Braki:", expected - found, file=sys.stderr)
         print("Dodatkowe:", found - expected, file=sys.stderr)
         print(bad.stdout, bad.stderr, file=sys.stderr)
