@@ -4,15 +4,22 @@ import measurement_console
 import refactored_console
 
 
-@pytest.fixture(params=[measurement_console, refactored_console], ids=["before", "after"])
+@pytest.fixture(
+    params=[measurement_console, refactored_console],
+    ids=["before", "after"],
+)
 def console(request):
     return request.param
 
 
 @pytest.mark.parametrize("status", [False, True], ids=["no-status", "status"])
-@pytest.mark.parametrize("diagnostics", [False, True], ids=["quiet", "diagnostics"])
+@pytest.mark.parametrize(
+    "diagnostics", [False, True], ids=["quiet", "diagnostics"],
+)
 def test_console_contract(console, status, diagnostics, capsys, monkeypatch):
-    commands = ["  wyjdź ", "  ? ", "pobierz", "pobierz", "stan", "kalibruj", "wyjdź"]
+    commands = [
+        "  wyjdź ", "  ? ", "pobierz", "pobierz", "stan", "kalibruj", "wyjdź",
+    ]
     prompts, samples, screen = [], [], []
     factory = console.Sample
     source = iter(commands)
@@ -39,9 +46,11 @@ def test_console_contract(console, status, diagnostics, capsys, monkeypatch):
         "Najpierw kalibracja", "Nieznane polecenie", "Pobrano próbkę",
         "Próbka już pobrana", "Skalibrowano", "Zakończono",
     ]
-    assert screen[4] == ("Poziom: 50, próbki: 1" if status else "Status wyłączony")
+    expected = "Poziom: 50, próbki: 1" if status else "Status wyłączony"
+    assert screen[4] == expected
     assert station.ready and station.level == 50
     assert len(samples) == len(station.samples) == 1
     assert station.samples[0] is samples[0]
     assert streams.out == ""
-    assert streams.err == ("diagnostyka: gotowość potwierdzona\n" if diagnostics else "")
+    diagnostic = "diagnostyka: gotowość potwierdzona\n" if diagnostics else ""
+    assert streams.err == diagnostic

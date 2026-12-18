@@ -1,5 +1,6 @@
 import argparse
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -30,15 +31,19 @@ def main():
     parser.add_argument("report", type=Path)
     parser.add_argument("--timeout", type=float, default=30)
     args = parser.parse_args()
-    if args.timeout <= 0:
-        parser.error("--timeout musi być dodatni")
+    if not math.isfinite(args.timeout) or args.timeout <= 0:
+        parser.error("--timeout musi być dodatnią liczbą skończoną")
+
+    tests = "test_lab_project.py"
+    model = "test_sample_application_changes_level_once"
     stages = [
-        ("model", ["-q", "test_lab_project.py::test_sample_application_changes_level_once"]),
-        ("konsola-i-logi", ["-q", "test_lab_project.py",
-                           "-k", "not test_sample_application_changes_level_once"]),
+        ("model", ["-q", f"{tests}::{model}"]),
+        ("konsola-i-logi", ["-q", tests, "-k", f"not {model}"]),
     ]
     with args.report.open("x", encoding="utf-8") as file:
-        results = [run_stage(label, command, args.timeout) for label, command in stages]
+        results = []
+        for label, command in stages:
+            results.append(run_stage(label, command, args.timeout))
         json.dump({"python": sys.version.split()[0], "stages": results},
                   file, ensure_ascii=False, indent=2)
         file.write("\n")

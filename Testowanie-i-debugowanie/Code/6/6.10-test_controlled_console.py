@@ -48,13 +48,17 @@ def test_patch_at_lookup_and_restore(monkeypatch):
     with monkeypatch.context() as scoped:
         scoped.setattr(console, "Station", station)
         scoped.setattr(console, "Sample", sample)
-        current = console.run_console(read=lambda _: next(inputs), emit=lambda _: None)
+        current = console.run_console(
+            read=lambda _: next(inputs), emit=lambda _: None,
+        )
         assert len(stations) == len(samples) == 1
         assert current is stations[0] and current.samples[0] is samples[0]
 
     assert console.Station is make_station and console.Sample is make_sample
     follow_up = iter(["kalibruj", "wyjdź"])
-    fresh = console.run_console(read=lambda _: next(follow_up), emit=lambda _: None)
+    fresh = console.run_console(
+        read=lambda _: next(follow_up), emit=lambda _: None,
+    )
     assert fresh is not current and fresh.samples == []
 
 
@@ -62,7 +66,9 @@ def test_autospec_controls_factory_shape():
     inputs = iter(["kalibruj", "wyjdź"])
     with patch.object(console, "Station", autospec=True) as factory:
         factory.return_value.ready = True
-        result = console.run_console(read=lambda _: next(inputs), emit=lambda _: None)
+        result = console.run_console(
+            read=lambda _: next(inputs), emit=lambda _: None,
+        )
     factory.assert_called_once_with(50)
     factory.return_value.calibrate.assert_called_once_with()
     assert result is factory.return_value

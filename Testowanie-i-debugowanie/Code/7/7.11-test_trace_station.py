@@ -17,7 +17,8 @@ def test_traceback_keeps_cause_frames_and_station_state():
     error = caught.value
     cause = error.__cause__
     assert isinstance(cause, ValueError)
-    assert traceback.extract_tb(error.__traceback__)[-1].name == "apply_requested_sample"
+    frames = traceback.extract_tb(error.__traceback__)
+    assert frames[-1].name == "apply_requested_sample"
     assert traceback.extract_tb(cause.__traceback__)[-1].name == "apply"
     assert station.level == 60 and len(station.samples) == 1
     assert station.samples[0] is owned
@@ -26,7 +27,11 @@ def test_traceback_keeps_cause_frames_and_station_state():
 def test_two_breakpoints_without_an_interactive_session(monkeypatch):
     visits = []
     screen = []
-    monkeypatch.setattr("builtins.breakpoint", lambda: visits.append(len(screen)))
+
+    def record_visit():
+        visits.append(len(screen))
+
+    monkeypatch.setattr("builtins.breakpoint", record_visit)
 
     station = debug_session(emit=screen.append)
 

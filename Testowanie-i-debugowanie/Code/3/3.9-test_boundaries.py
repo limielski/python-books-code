@@ -29,8 +29,28 @@ def test_station_stores_a_named_sample_once(requests, accepted):
     unused = Station()
     sample = Sample("K-1", 30)
 
-    assert [station.store(sample) for _ in range(requests)] == accepted
+    results = [station.store(sample) for _ in range(requests)]
+    assert results == accepted
     assert station.samples == ([sample] if requests else [])
     if requests:
         assert station.samples[0] is sample
     assert unused.samples == [] and unused.samples is not station.samples
+
+
+def test_store_uses_name_and_preserves_order():
+    station = Station()
+    first = Sample("K-1", 30)
+    second = Sample("K-2", 30)
+
+    added_first = station.store(first)
+    added_second = station.store(second)
+    same_data = station.store(Sample("K-1", 30))
+    other_amount = station.store(Sample("K-1", 10))
+
+    assert added_first is True
+    assert added_second is True
+    assert same_data is False
+    assert other_amount is False
+    assert len(station.samples) == 2
+    assert station.samples[0] is first
+    assert station.samples[1] is second
