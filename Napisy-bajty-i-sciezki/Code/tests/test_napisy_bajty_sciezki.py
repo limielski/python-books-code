@@ -1,4 +1,4 @@
-from contextlib import contextmanager
+from contextlib import chdir, contextmanager
 from decimal import Decimal
 from hashlib import sha256
 import csv
@@ -63,6 +63,11 @@ class UnicodeTests(unittest.TestCase):
         self.assertEqual(decomposed, "Ła\u0328cznos\u0301c\u0301")
         self.assertNotEqual(original.encode("utf-8"), decomposed.encode("utf-8"))
 
+    def test_e02_distinct_labels_even_when_nfkc_would_match(self):
+        equal = LABEL["canonical_equal"]
+        self.assertFalse(equal("a", "ą"))
+        self.assertFalse(equal("①", "1"))
+
     def test_e02_compatibility_and_caseless_match(self):
         self.assertEqual(ud.normalize("NFKC", "①"), "1")
         self.assertNotEqual(ud.normalize("NFC", "①"), "1")
@@ -91,6 +96,15 @@ class UnicodeTests(unittest.TestCase):
         self.assertNotEqual(b"\xc4\x85".decode("latin-1"), "ą")
         self.assertEqual(UTF8["inspect_label"](b"A"), "A")
 
+    def test_e04_multibyte_error_excludes_following_ascii(self):
+        data = b"A\xe2\x82B"
+        problem = UTF8["inspect_label"](data)
+        self.assertEqual((problem.start, problem.end, problem.data), (1, 3, b"\xe2\x82"))
+        with self.assertRaises(UnicodeDecodeError) as caught:
+            data.decode("utf-8")
+        self.assertEqual(problem.reason, caught.exception.reason)
+        self.assertEqual(data.decode("utf-8", errors="replace"), "A�B")
+
     def test_e04_encoding_failure_and_surrogateescape_round_trip(self):
         with self.assertRaises(UnicodeEncodeError) as failure:
             UTF8["pack_label"]("A\ud800")
@@ -99,6 +113,9 @@ class UnicodeTests(unittest.TestCase):
         escaped = source.decode("utf-8", errors="surrogateescape")
         self.assertEqual(escaped, "A\udcffB")
         self.assertEqual(escaped.encode("utf-8", errors="surrogateescape"), source)
+
+        letter = b"A".decode("utf-8-sig", errors="surrogateescape")
+        self.assertEqual(letter.encode("utf-8-sig", errors="surrogateescape"), b"\xef\xbb\xbfA")
 
     def test_u01_all_endian_sequences_and_round_trip(self):
         sample = "Aą€😀"
@@ -135,6 +152,16 @@ class UnicodeTests(unittest.TestCase):
                 self.assertEqual(b"".join(s.data for s in segments), payload)
                 self.assertEqual([payload[s.start:s.end].decode() for s in segments], list(source))
 
+    def test_u02_character_and_bytes_of_each_segment(self):
+        text = "Aą😀"
+        for character, segment in zip(text, ENCODINGS["utf8_segments"](text), strict=True):
+            self.assertEqual(segment.character, character)
+            self.assertEqual(segment.data, character.encode("utf-8"))
+
+    def test_u02_only_emit_nonempty_fragments(self):
+        fragments = ENCODINGS["incremental_text"]([b"", b"\xc4", b"\x85", b""])
+        self.assertEqual(list(fragments), ["ą"])
+
     def test_u02_decoder_defers_and_detects_truncation(self):
         sample = "Aą€😀"
         pieces = sample.encode("utf-8")
@@ -158,6 +185,11 @@ class PresentationTests(unittest.TestCase):
         station.readings = 46
         self.assertIn("46", STATION["report_row"](station, 0.734375))
         self.assertEqual(STATION["diagnostic_label"](station), "oznaczenie='A\\n12'")
+
+    def test_e05_exact_columns_and_requested_precision(self):
+        station = STATION["Station"]("A", 7)
+        expected = "A" + " " * 14 + "7" + " " * 5 + "73.4%"
+        self.assertEqual(STATION["report_row"](station, 0.734375, 1), expected)
 
     def test_e06_formats_and_boundary_values(self):
         fraction = STATION["format_fraction"]
@@ -201,6 +233,16 @@ class PresentationTests(unittest.TestCase):
             with self.subTest(sample=sample, index=index, value=value), self.assertRaises(error):
                 edit(sample, index, value)
 
+    def test_e08_immutable_result_and_contiguous_record(self):
+        result = BINARY["replace_octet"](SAMPLE, 3, 7)
+        self.assertIs(type(result), bytes)
+        with memoryview(b"01234567")[::2] as view:
+            self.assertEqual(view.nbytes, 4)
+            self.assertFalse(view.c_contiguous)
+            with self.assertRaises(BufferError):
+                BINARY["unpack_sample"](view)
+            self.assertEqual(BINARY["unpack_sample"](bytes(view)), (48, 12852, 54))
+
     def test_shared_buffer_and_resizing(self):
         data = bytearray(SAMPLE)
         frozen = bytes(data)
@@ -235,6 +277,9 @@ class TemporaryFixture:
 
 
 class PathAndFileTests(TemporaryFixture, unittest.TestCase):
+    def test_e09_exact_relative_parts_under_base(self):
+        self.assertEqual(PATHS["sample_path"](self.base), self.base / "dane" / "proba.bin")
+
     def test_e09_path_construction_and_exclusive_write(self):
         target = PATHS["sample_path"](self.base)
         self.assertFalse(target.parent.exists())
@@ -289,6 +334,12 @@ class PathAndFileTests(TemporaryFixture, unittest.TestCase):
         path.write_bytes(b'1,"a\r\nb"\r\n')
         with path.open(encoding="utf-8", newline="") as stream:
             self.assertEqual(list(csv.reader(stream)), [["1", "a\r\nb"]])
+
+    def test_e12_empty_source_still_creates_empty_copy(self):
+        source, target = self.base / "a", self.base / "b"
+        source.touch()
+        self.assertEqual(FILES["copy_bytes"](source, target), 0)
+        self.assertEqual(target.read_bytes(), b"")
 
     def test_e12_copy_for_many_sizes_and_no_overwrite(self):
         source = self.base / "sample"
@@ -368,6 +419,18 @@ class ReportTests(TemporaryFixture, unittest.TestCase):
             with self.subTest(report=report), self.assertRaises(ValueError):
                 REPORT["write_report"](path, report)
             self.assertFalse(path.exists())
+
+    def test_e14_device_validation_and_encoding_are_separate(self):
+        document = {"version": 1, "device": " \t", "count": 0, "warnings": []}
+        with self.assertRaises(ValueError):
+            REPORT["validate"](document)
+
+        text = r'{"version":1,"device":"\ud800","count":0,"warnings":[]}'
+        report = REPORT["validate"](REPORT["parse_document"](text))
+        path = self.base / "unencodable.json"
+        with self.assertRaises(UnicodeEncodeError):
+            REPORT["write_report"](path, report)
+        self.assertFalse(path.exists())
 
     def test_e14_exact_types_keys_root_and_count(self):
         base = {"version": 1, "device": "A", "count": 1, "warnings": ["ślad"]}
@@ -454,6 +517,23 @@ class CatalogTests(TemporaryFixture, unittest.TestCase):
             manifest["files"][name].update(size=len(data), sha256=sha256(data).hexdigest())
             path.write_text(json.dumps(manifest), encoding="utf-8")
 
+    def test_e17_prefix_at_line_start_and_unicode_boundaries(self):
+        count = CATALOG["warning_count"]
+        self.assertEqual(count("INFO: WARN: A\nWARN: B"), 1)
+        self.assertEqual(count("WARN A\nWARN B\n"), 0)
+        CATALOG["build_catalog"](self.root, "INFO: A\u2028WARN: B\n")
+        preview = CATALOG["verify_and_preview"](self.root, 2)
+        self.assertEqual(preview.lines, ("INFO: A", "WARN: B"))
+        self.assertEqual(preview.warning_count, 1)
+
+    def test_e17_e18_reject_relative_bases(self):
+        with chdir(self.base):
+            CATALOG["build_catalog"](self.root, "ok")
+            with self.assertRaises(ValueError):
+                CATALOG["build_catalog"](Path("nowy"), "")
+            with self.assertRaises(ValueError):
+                CATALOG["verify_and_preview"](Path("katalog"), 0)
+
     def test_e17_resources_manifest_last_and_existing_catalog(self):
         order = []
         original = CATALOG["write_new"]
@@ -485,6 +565,22 @@ class CatalogTests(TemporaryFixture, unittest.TestCase):
                 CATALOG["build_catalog"](self.root, self.log)
         self.assertTrue((self.root / "dane/odczyty.txt").is_file())
         self.assertFalse((self.root / "manifest.json").exists())
+
+    def test_e18_resource_kind_is_checked_even_for_zero_lines(self):
+        CATALOG["build_catalog"](self.root, self.log)
+        path = self.root / "manifest.json"
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+        manifest["files"]["dane/proba.bin"]["kind"] = "utf-8"
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+        with self.assertRaises(ValueError):
+            CATALOG["verify_and_preview"](self.root, 0)
+
+    def test_e18_boolean_cannot_stand_for_a_count_of_one(self):
+        CATALOG["build_catalog"](self.root, "WARN: A")
+        data = b'{"version": 1, "warning_count": true}\n'
+        self.update_resource("dane/raport.json", data, match_manifest=True)
+        with self.assertRaisesRegex(ValueError, "raport"):
+            CATALOG["verify_and_preview"](self.root, 0)
 
     def test_e18_portable_relocation_and_preview_length(self):
         CATALOG["build_catalog"](self.root, self.log)

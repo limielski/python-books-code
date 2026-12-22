@@ -1,14 +1,27 @@
 # Kod przykładów — tom 13 „Napisy, bajty i ścieżki”
 
-Katalogi `1/`–`10/` zawierają 97 numerowanych plików Python.
-Nazwa `<rozdział>.<listing>-<nazwa>.py` wskazuje numer listingu;
-luki odpowiadają fragmentom inline. Czternaście samodzielnych
-programów ma automatycznie generowany wynik. Zachowano wszystkie
-osobno numerowane wyniki i przykłady zależne od wcześniejszych
-definicji. Kodowania zależne od rodzimej kolejności bajtów,
+Katalogi `1/`–`10/` zawierają 98 numerowanych plików Pythona.
+Nazwa `<rozdział>.<listing>-<nazwa>.py` wskazuje numer listingu.
+Luki odpowiadają fragmentom w tekście. Szesnaście samodzielnych
+programów ma automatycznie generowany wynik. Przykład 4.18 pokazuje
+m.in. znak procentu. W 4.19 porównasz znaczenie precyzji w formatach
+`f` i `g`. Kodowania zależne od rodzimej kolejności bajtów,
 ścieżki zależne od katalogu roboczego i systemu operacyjnego
 oraz przykłady wymagające plików wejściowych nie otrzymują
 automatycznego wyniku zależnego od komputera autora.
+
+## Wybór wersji Pythona
+
+Przykłady podstawowe działają od Pythona 3.13. Wybierz wariant
+oznaczony w wykładzie dla swojego interpretera.
+
+* Od 3.14 dostępne są listingi 4.22, 4.27, 5.20, 9.13 i 10.11.
+  W Pythonie 3.13 skorzystaj odpowiednio z 4.24, 4.28, 5.22, 9.15 i 10.12.
+* Listingi 1.37, 6.12 i 8.16 wymagają Pythona 3.15. Wcześniejsze wersje
+  obejmują odpowiednio próby 1.39, 6.14 i 8.18. Zachowują one tylko
+  te własności nowych mechanizmów, które opisano w rozdziałach.
+* Listing 4.29 uruchom osobno. Na czas próby zmienia limit konwersji
+  cyfr i przywraca poprzednią wartość w bloku `finally`.
 
 ## Praca z kodem wykładowym
 
@@ -28,10 +41,10 @@ ale jego listingi i katalog Code mają numer 4.
 | 4 | Badaj formatowanie osobnych wartości; nie utożsamiaj formatowania z modyfikacją liczby. |
 | 5 | Porównuj bytes i bytearray; obserwuj świadomie wywołane i obsłużone wyjątki. |
 | 6 | Przygotuj dane/proba.bin zgodnie z instrukcją poniżej. Uruchom przykład 6.1 z katalogu projektu i z innego katalogu; próby 6.2–6.7 pokazują zależność od środowiska. W 6.9 użyj funkcji z 6.8 i jawnej bezwzględnej bazy. |
-| 7 | Samodzielne 7.1, 7.4, 7.5 i 7.7 tworzą i usuwają własne katalogi tymczasowe. Dla zależnych prób 7.3, 7.9, 7.11 i 7.12 przygotuj oddzielny istniejący plik UTF-8 i zmienną path; katalog z 7.1 został już usunięty. |
+| 7 | Samodzielne 7.1, 7.4, 7.5 i 7.7 tworzą i usuwają własne katalogi tymczasowe. Dla zależnych prób 7.3, 7.9, 7.11 i 7.12 przygotuj oddzielny istniejący plik UTF-8 i zmienną path; katalog z 7.1 został już usunięty. W 7.16 przypisz `path` nowy plik wewnątrz osobnego katalogu tymczasowego. Zapis zastąpi istniejącą zawartość. Wykonaj odczyty przed wyjściem z bloku `with`. |
 | 8 | Zachowaj text z 8.1 dla 8.3. Pozostałe pliki można badać osobno. |
 | 9 | Porównuj 9.1 z 9.2, następnie 9.4–9.11. Dla 9.12 zachowaj import Path z 9.11. |
-| 10 | Przykłady 10.1 i 10.6 używają własnych katalogów tymczasowych; funkcje 10.7 i 10.8 wywołuj na kontrolowanych danych. |
+| 10 | Przykłady 10.1 i 10.6 używają własnych katalogów tymczasowych; funkcje 10.7 i 10.8 wywołuj na kontrolowanych danych. Dopisz 10.10 do kopii 10.9, aby były dostępne definicje i importy. W dzienniku z 10.9 po WARN występuje dwukropek, w 7.10 spacja. |
 
 ### Dane do rozdziału 6
 
@@ -61,6 +74,16 @@ katalogach tymczasowych i można je uruchomić z katalogu tomu.
 ```bash
 python3 -m unittest discover -s Code/tests -v
 ```
+
+Jeżeli jesteś w samym katalogu `Code` albo w katalogu `files`
+rozpakowanego archiwum, obok katalogów `1`–`10` i `tests`, użyj
+krótszej ścieżki.
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+Oba polecenia uruchamiają ten sam zestaw 61 testów.
 
 | Rozdział | Listing do doświadczeń |
 | --- | --- |
