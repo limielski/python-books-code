@@ -58,12 +58,16 @@ def main():
     second = RemotePanel.from_text("B:70")
     bound = first.recharge
     assert (bound.__self__, bound.__func__) == (first, Panel.recharge)
-    assert service(first, "doładuj", 5) == 45
-    assert Panel.recharge(first, 5) == 50
-    assert service(second, "odczyt", 0) == 70
+    after_service = service(first, "doładuj", 5)
+    after_method = Panel.recharge(first, 5)
+    other = service(second, "odczyt", 0)
+    assert (after_service, after_method, other) == (45, 50, 70)
     assert type(second) is RemotePanel
-    assert first.alarm() == first.explicit_report(first) == versioned_result(first)
-    print(first.charge, second.charge, first.alarm())
+    alarm = first.alarm()
+    explicit = first.explicit_report(first)
+    versioned = versioned_result(first)
+    assert alarm == explicit == versioned
+    print(first.charge, second.charge, alarm)
 
 
 if __name__ == "__main__":

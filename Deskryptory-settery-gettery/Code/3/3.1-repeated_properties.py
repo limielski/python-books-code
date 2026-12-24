@@ -24,4 +24,4 @@ class Panel:
             raise ValueError("Value cannot be negative!")
         self._reserve = value
 
-    # Wyobraź sobie jeszcze 5 takich statystyk... 300 linijek powtarzalnego kodu!
+    # Celowo pominęliśmy właściwość capacity. Sprawdź skutek.

@@ -20,6 +20,16 @@ class Panel(Base):
         return amount
 
 
+def protocol(raw):
+    missing = object()
+    names = ("__get__", "__set__", "__delete__")
+    found = []
+    for name in names:
+        method = inspect.getattr_static(type(raw), name, missing)
+        if method is not missing:
+            found.append(name)
+    return found
+
 
 def inspect_class(cls):
     for owner in cls.__mro__:
@@ -29,8 +39,9 @@ def inspect_class(cls):
         for name, raw in vars(owner).items():
             if name.startswith("__") and name.endswith("__"):
                 continue
-            is_descriptor = inspect.getattr_static(type(raw), "__get__", None) is not None
-            print(f"  {name}: deskryptor = {is_descriptor}")
+            methods = protocol(raw)
+            description = ", ".join(methods) or "brak metod protokołu"
+            print(f"  {name}: {description}")
 
 
 inspect_class(Panel)

@@ -61,8 +61,9 @@ class ValidatedModel:
                 setattr(self, name, value)
             except (TypeError, ValueError) as exc:
                 errors.append(str(exc))
-        for name in values.keys() - fields.keys():
-            errors.append(f"{name}: nieznane pole")
+        for name in values:
+            if name not in fields:
+                errors.append(f"{name}: nieznane pole")
         if errors:
             raise ValueError("Błędy danych:\n" + "\n".join(errors))
 

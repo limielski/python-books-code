@@ -56,7 +56,6 @@ class Status:
         self.reserve = reserve
 
 
-
 class PropertyStatus(ChargeLimit):
     def __init__(self, charge, reserve):
         super().__init__(charge)

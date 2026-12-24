@@ -20,7 +20,7 @@ class NumberRange:
 
 
 class DeviceSettings:
-    # Ten sam deskryptor pilnuje dwóch różnych przedziałów!
+    # Dwa obiekty tej samej klasy pilnują różnych przedziałów.
     volume = NumberRange(0, 10)
     brightness = NumberRange(1, 100)
 

@@ -38,11 +38,14 @@ def main():
     owner, definition, static = inspect_field(panel, "ready")
     assert owner is Panel and static is definition
     assert panel.reads == 0
-    assert panel.ready
-    assert panel.reads == 1
-    assert inspect_field(ServicePanel("B", 40), "ready") == (ServicePanel, False, False)
-    assert inspect_field(panel, "label") == (None, MISSING, "A")
-    assert inspect_field(panel, "absent") == (None, MISSING, MISSING)
+    ready = panel.ready
+    assert ready and panel.reads == 1
+    override = inspect_field(ServicePanel("B", 40), "ready")
+    label = inspect_field(panel, "label")
+    absent = inspect_field(panel, "absent")
+    assert override == (ServicePanel, False, False)
+    assert label == (None, MISSING, "A")
+    assert absent == (None, MISSING, MISSING)
     print(owner.__name__, type(definition).__name__, panel.reads)
 
 

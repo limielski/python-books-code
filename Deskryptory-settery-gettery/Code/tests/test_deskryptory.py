@@ -3,6 +3,7 @@ import gc
 import importlib.util
 from io import StringIO
 from pathlib import Path
+import subprocess
 import sys
 import unittest
 from weakref import ref
@@ -21,6 +22,11 @@ def lesson(chapter, name):
     return module
 
 
+access = lesson(4, "read_only_data_descriptor")
+ranges = lesson(3, "number_range")
+rotors = lesson(4, "weak_key_storage")
+accounts = lesson(4, "immutable_id")
+project = lesson(7, "attribute_inspector_project")
 binding = lesson(1, "panel_control")
 property_lesson = lesson(2, "power_panel")
 fields = lesson(3, "independent_fields")
@@ -396,6 +402,123 @@ class ProjectTests(unittest.TestCase):
         self.assertFalse(hasattr(empty, "price"))
         with self.assertRaises(AttributeError):
             _ = empty.price
+
+
+class ReadingRulesTests(unittest.TestCase):
+    def test_only_set_and_only_delete_do_not_override_instance_reads(self):
+        class Removal:
+            def __delete__(self, obj):
+                del vars(obj)["y"]
+
+        class Sample:
+            x = access.StoreNumber()
+            y = Removal()
+
+        sample = Sample()
+        sample.x = 17
+        vars(sample)["y"] = 18
+        self.assertEqual((sample.x, sample.y), (17, 18))
+        self.assertEqual(project.protocol(vars(Sample)["x"]), ["__set__"])
+        self.assertEqual(project.protocol(vars(Sample)["y"]), ["__delete__"])
+        del sample.y
+        self.assertNotIn("y", vars(sample))
+
+    def test_inspector_does_not_read_values(self):
+        class Alarm:
+            def __get__(self, obj, owner):
+                raise AssertionError("inspekcja uruchomiła odczyt")
+
+        class Device:
+            alarm = Alarm()
+            value = 5
+            name = property(lambda self: "A")
+
+            def reset(self):
+                pass
+
+        fields = vars(Device)
+        self.assertEqual(project.protocol(fields["value"]), [])
+        for name in ("alarm", "reset"):
+            self.assertEqual(project.protocol(fields[name]), ["__get__"])
+        self.assertEqual(
+            project.protocol(fields["name"]), ["__get__", "__set__", "__delete__"]
+        )
+        with redirect_stdout(StringIO()) as output:
+            project.inspect_class(Device)
+        self.assertIn("alarm: __get__", output.getvalue())
+
+    def test_first_definition_in_mro_and_getattr(self):
+        class Base:
+            @property
+            def x(self):
+                return 42
+
+        class Derived(Base):
+            x = 2
+
+        class Fallback(Base):
+            @property
+            def x(self):
+                raise AttributeError("brak odczytu")
+
+            def __getattr__(self, name):
+                return "zastępstwo"
+
+        a, b, c = Base(), Derived(), Fallback()
+        for obj in (a, b, c):
+            vars(obj)["x"] = 9
+        self.assertEqual((a.x, b.x, c.x), (42, 9, "zastępstwo"))
+
+    def test_brightness_limits_and_unchanged_state(self):
+        settings = ranges.DeviceSettings(0, 1)
+        settings.volume = 10
+        settings.brightness = 100
+        for key, invalid in (("volume", (-1, 11)), ("brightness", (0, 101))):
+            for value in invalid:
+                with self.subTest(key=key, value=value):
+                    with self.assertRaises(ValueError):
+                        setattr(settings, key, value)
+                    self.assertEqual((settings.volume, settings.brightness), (10, 100))
+
+    def test_weak_storage_before_initialization(self):
+        for cls, name in ((rotors.Rotor, "load"), (accounts.Account, "user_id")):
+            item = object.__new__(cls)
+            self.assertFalse(hasattr(item, name))
+            with self.assertRaises(AttributeError):
+                getattr(item, name)
+
+    def test_identifiers_are_immutable_per_instance(self):
+        a = accounts.Account(101, "Ada")
+        b = accounts.Account(101, "Ewa")
+        self.assertEqual(a.user_id, b.user_id)
+        with self.assertRaises(AttributeError):
+            a.user_id = 202
+        with self.assertRaises(AttributeError):
+            del a.user_id
+        self.assertEqual(a.user_id, 101)
+
+    def test_unexpected_fields_keep_input_order(self):
+        with self.assertRaises(ValueError) as caught:
+            inheritance.Panel(name="A", z=1, b=2, x=3)
+        self.assertEqual(
+            str(caught.exception).splitlines()[1:],
+            [f"{k}: nieznane pole" for k in ("z", "b", "x")],
+        )
+
+    def test_main_examples_with_and_without_optimization(self):
+        for name, result in (
+            (binding.__file__, "50 70 ('A', 2)\n"),
+            (inspection.__file__, "Panel property 1\n"),
+        ):
+            for flags in ([], ["-O"]):
+                with self.subTest(name=name, flags=flags):
+                    run = subprocess.run(
+                        [sys.executable, "-E", *flags, name],
+                        text=True, capture_output=True, timeout=15,
+                    )
+                    self.assertEqual(run.returncode, 0, run.stderr)
+                    self.assertEqual(run.stdout, result)
+                    self.assertEqual(run.stderr, "")
 
 
 if __name__ == "__main__":

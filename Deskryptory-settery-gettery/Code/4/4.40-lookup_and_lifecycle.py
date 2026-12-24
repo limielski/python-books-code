@@ -29,7 +29,6 @@ class Regulator(PublicRegulator):
         self.level = value
 
 
-
 def class_events():
     trace = []
 

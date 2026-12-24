@@ -15,7 +15,7 @@ class NonNegative:
 
 
 class Panel:
-    # Czysta perfekcja - zero powtórzeń nazw!
+    # Każda nazwa otrzymuje własny deskryptor.
     charge = NonNegative()
     reserve = NonNegative()
     capacity = NonNegative()

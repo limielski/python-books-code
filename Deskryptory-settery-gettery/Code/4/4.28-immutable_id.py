@@ -8,7 +8,10 @@ class ImmutableID:
     def __get__(self, instance, owner):
         if instance is None:
             return self
-        return self.data[instance]
+        try:
+            return self.data[instance]
+        except KeyError:
+            raise AttributeError("user_id") from None
 
     def __set__(self, instance, value):
         if instance in self.data:
