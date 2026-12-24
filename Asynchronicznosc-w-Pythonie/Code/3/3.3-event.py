@@ -1,16 +1,24 @@
 import asyncio
 
-async def action(name, gate):
+
+async def action(name, started, gate):
+    started.set()
     await gate.wait()
     return name
 
+
 async def main():
     gate = asyncio.Event()
-    a = asyncio.create_task(action("A", gate))
-    b = asyncio.create_task(action("B", gate))
-    await asyncio.sleep(0)
+    started_a, started_b = asyncio.Event(), asyncio.Event()
+    a = asyncio.create_task(action("A", started_a, gate))
+    b = asyncio.create_task(action("B", started_b, gate))
+    await started_a.wait()
+    await started_b.wait()
+    print(started_a.is_set(), started_b.is_set())
     print(a.done(), b.done())
     gate.set()
-    print(sorted([await a, await b]))
+    print(await a, await b)
 
-asyncio.run(main())
+
+if __name__ == "__main__":
+    asyncio.run(main())

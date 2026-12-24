@@ -51,11 +51,18 @@ async def controlled_read(payload, *, expire=False):
 
 
 async def main():
-    assert await controlled_read(b"17\n") == b"17"
+    complete = await controlled_read(b"17\n")
     partial = await controlled_read(b"17")
-    assert isinstance(partial, asyncio.IncompleteReadError)
-    assert partial.partial == b"17"
-    assert isinstance(await controlled_read(b"17\n", expire=True), TimeoutError)
+    expired = await controlled_read(b"17\n", expire=True)
+
+    if complete != b"17":
+        raise AssertionError("niepoprawny pełny wiersz")
+    if not isinstance(partial, asyncio.IncompleteReadError):
+        raise AssertionError("oczekiwano końca danych przed LF")
+    if partial.partial != b"17":
+        raise AssertionError("utracono część wiersza")
+    if not isinstance(expired, TimeoutError):
+        raise AssertionError("oczekiwano przekroczenia limitu")
     print("pełny wiersz, częściowy odczyt przed EOF i brak gotowości")
 
 

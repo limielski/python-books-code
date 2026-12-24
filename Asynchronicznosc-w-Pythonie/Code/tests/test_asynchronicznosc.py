@@ -4,6 +4,7 @@ import importlib.util
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import call, patch
 
 
 CODE = Path(__file__).resolve().parents[1]
@@ -20,6 +21,9 @@ def lesson(chapter, name):
 
 sequential = lesson(1, "dwa_odczyty")
 coroutine = lesson(2, "kontrolowane_zawieszenie")
+ready_result = lesson(2, "gotowy_wynik")
+start = lesson(4, "eager")
+deadline_check = lesson(5, "zmiana_terminu")
 loop = lesson(3, "granica_petli")
 tasks = lesson(4, "kolejnosc_i_licznik")
 clock = lesson(5, "budzet_czasu")
@@ -85,6 +89,34 @@ class AsyncTests(unittest.IsolatedAsyncioTestCase):
     @bounded
     async def test_pending_coroutine(self):
         self.assertEqual(await coroutine.controlled_suspension(), 17)
+
+    @bounded
+    async def test_waiting_for_a_ready_future_does_not_yield(self):
+        stamp = ("obserwator",)
+        self.assertEqual(await ready_result.observe(False), (17, (), stamp))
+        self.assertEqual(await ready_result.observe(True), (17, stamp, stamp))
+
+    @bounded
+    async def test_context_is_restored_after_thread_returns(self):
+        token = loop.station.set("C")
+        try:
+            self.assertEqual(await loop.compare_contexts(), ("B", "C"))
+            self.assertEqual(loop.station.get(), "C")
+        finally:
+            loop.station.reset(token)
+
+    @bounded
+    async def test_snapshot_before_await_distinguishes_start_modes(self):
+        running = asyncio.get_running_loop()
+        previous = running.get_task_factory()
+        for eager, before in [(False, ()), (True, ("start",))]:
+            self.assertEqual(await start.observe(eager), (before, 7))
+            self.assertIs(running.get_task_factory(), previous)
+
+    @bounded
+    async def test_rescheduled_deadline_requires_a_suspension(self):
+        self.assertEqual(await deadline_check.trial(False), ("limit", True))
+        self.assertEqual(await deadline_check.trial(True), ("odczyt", False))
 
     @bounded
     async def test_reuses_running_loop(self):
@@ -189,6 +221,15 @@ class AsyncTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(task.done())
             release.set()
             self.assertEqual(await task, 17)
+
+    @bounded
+    async def test_unshielded_wait_also_cancels_the_child(self):
+        async with asyncio.TaskGroup() as group:
+            task = group.create_task(asyncio.Event().wait())
+            with self.assertRaises(TimeoutError):
+                async with asyncio.timeout(0):
+                    await task
+        self.assertTrue(task.cancelled())
 
     @bounded
     async def test_cancel_requested_and_cleanup_received(self):
@@ -327,13 +368,50 @@ class AsyncTests(unittest.IsolatedAsyncioTestCase):
                 await project.collect(["A", "B"], [], read, trace)
             self.assertIsInstance(raised.exception.exceptions[0], TimeoutError)
             self.assertEqual(str(raised.exception.exceptions[0]), "błąd klienta")
-            self.assertIn("A: koniec", trace[:-1])
+            self.assertEqual(trace[0], "otwarcie")
+            self.assertCountEqual(
+                trace[1:-1], ["A: start", "A: koniec", "B: start", "B: koniec"]
+            )
+            for name in ("A", "B"):
+                self.assertLess(trace.index(f"{name}: start"), trace.index(f"{name}: koniec"))
             self.assertEqual(trace[-1], "zamknięcie")
             self.assertEqual(asyncio.all_tasks(), before)
             await asyncio.sleep(0)
             self.assertEqual(contexts, [])
         finally:
             running.set_exception_handler(previous)
+
+    @bounded
+    async def test_main_performs_all_three_reads_even_when_optimized(self):
+        partial = asyncio.IncompleteReadError(b"17", None)
+        values = iter([b"17", partial, TimeoutError()])
+        # Klient zwraca wyjątki jako dane. Lista side_effect rzucałaby je.
+        def reply(*args, **kwargs):
+            return next(values)
+
+        with patch.object(network, "controlled_read", side_effect=reply) as read:
+            with patch("builtins.print") as announce:
+                await network.main()
+        self.assertEqual(read.await_args_list, [
+            call(b"17\n"), call(b"17"), call(b"17\n", expire=True),
+        ])
+        announce.assert_called_once()
+
+    @bounded
+    async def test_main_reports_no_success_when_one_read_is_wrong(self):
+        for bad in range(3):
+            values = [b"17", asyncio.IncompleteReadError(b"17", None), TimeoutError()]
+            values[bad] = b"wrong"
+
+            def reply(*args, **kwargs):
+                return values.pop(0)
+
+            with self.subTest(bad=bad):
+                with patch.object(network, "controlled_read", side_effect=reply):
+                    with patch("builtins.print") as announce:
+                        with self.assertRaises(AssertionError):
+                            await network.main()
+                        announce.assert_not_called()
 
     @bounded
     async def test_loopback_complete_partial_and_timeout(self):

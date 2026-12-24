@@ -17,13 +17,16 @@ def calibration(read_reference, read_sample):
 
 if __name__ == "__main__":
     calls = []
-    assert sequential(["A", "B"], calls.append) == [
+    trace = sequential(["A", "B"], calls.append)
+    assert trace == [
         ("A", "start"), ("A", "koniec"),
         ("B", "start"), ("B", "koniec"),
     ]
     assert calls == ["A", "B"]
-    assert sequential([], calls.append) == []
-    assert calibration(lambda: 4, lambda reference: 17 - reference) == 13
+    empty = sequential([], calls.append)
+    assert empty == [] and calls == ["A", "B"]
+    measured = calibration(lambda: 4, lambda reference: 17 - reference)
+    assert measured == 13
 
     start = perf_counter()
     sequential(["A", "B"], lambda name: sleep({"A": 0.02, "B": 0.03}[name]))

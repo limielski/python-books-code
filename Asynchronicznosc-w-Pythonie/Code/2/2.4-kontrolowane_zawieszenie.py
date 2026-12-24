@@ -34,8 +34,9 @@ async def controlled_suspension():
         assert not task.done()
         ready.set()
     assert trace == ["start", "odczyt"]
-    assert await task == task.result()
-    return task.result()
+    value = await task
+    assert value == task.result()
+    return value
 
 
 if __name__ == "__main__":

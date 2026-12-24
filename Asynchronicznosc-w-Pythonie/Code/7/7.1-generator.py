@@ -1,7 +1,7 @@
 import asyncio
 
 async def stream():
-    for n in (1, 2, 3):
+    for n in (1, -2, 0, 3):
         await asyncio.sleep(0)
         print("utworzono", n)
         yield n

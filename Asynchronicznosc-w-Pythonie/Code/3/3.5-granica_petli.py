@@ -39,9 +39,18 @@ async def move_blocking_call():
     return context_value
 
 
+async def compare_contexts():
+    token = station.set("B")
+    try:
+        worker_value = await move_blocking_call()
+    finally:
+        station.reset(token)
+    return worker_value, station.get()
+
+
 if __name__ == "__main__":
     print(run_once())
     print(asyncio.run(inside_running_loop()))
     with asyncio.Runner(loop_factory=asyncio.new_event_loop) as runner:
         print(runner.run(collect()))
-        print(runner.run(move_blocking_call()))
+        print(runner.run(compare_contexts()))

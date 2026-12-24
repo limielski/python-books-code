@@ -1,6 +1,6 @@
 # Tom 14 — listingi i doświadczenia
 
-Katalogi `1/`–`9/` odpowiadają rozdziałom. Pliki z przyrostkiem
+Każdy z 51 listingów ma osobny plik. Katalogi `1/`–`9/` odpowiadają rozdziałom. Pliki z przyrostkiem
 `_315.py` wykonuj od Pythona 3.15. Rozdziały 7 i 8 podają działające
 odpowiedniki dla 3.13 i 3.14. Przykład `aiter` używa wariantu wspólnego
 na stabilnych wydaniach i ma dodatkową gałąź przedpremierową 3.16.
@@ -10,6 +10,17 @@ Z katalogu tomu uruchom testy biblioteki standardowej.
 ```bash
 python3 -m unittest discover -s Code/tests -v
 ```
+
+Po rozpakowaniu samodzielnego ZIP-a przejdź do katalogu zawierającego
+katalogi `1/`–`9/` i `tests/`. Tę samą postać polecenia zastosuj wewnątrz `Code/`.
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+Uruchom programy bez opcji `-O`, aby zachować sprawdzenia `assert`.
+Listingi 2.5, 3.6, 4.7, 5.5, 6.5 i 8.7 przy poprawnym przebiegu kończą się
+bez wydruku. W 9.5 wszystkie trzy odczyty i kontrola wyników działają też z `-O`.
 
 | Doświadczenia | Plik |
 | --- | --- |
