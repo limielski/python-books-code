@@ -1,6 +1,11 @@
 from inspect import getclosurevars, getsource
 
 
+def check(condition):
+    if not condition:
+        raise AssertionError("Niespełniony warunek w próbie 6.4")
+
+
 UNIT = "V"
 
 
@@ -12,13 +17,13 @@ def make_reporter(precision):
 
 report = make_reporter(1)
 variables = getclosurevars(report)
-assert variables.nonlocals == {"precision": 1}
-assert variables.globals == {"UNIT": "V"}
-assert variables.builtins["round"] is round
-assert report.__code__.co_freevars == ("precision",)
-assert report.__module__ == "__main__"
-assert report.__qualname__.endswith("make_reporter.<locals>.report")
-assert "def report(value)" in getsource(report)
+check(variables.nonlocals == {"precision": 1})
+check(variables.globals == {"UNIT": "V"})
+check(variables.builtins["round"] is round)
+check(report.__code__.co_freevars == ("precision",))
+check(report.__module__ == "__main__")
+check(report.__qualname__.endswith("make_reporter.<locals>.report"))
+check("def report(value)" in getsource(report))
 print("Funkcja:", report.__qualname__)
 print("Nazwy środowiska:", sorted(variables.nonlocals), sorted(variables.globals))
 try:

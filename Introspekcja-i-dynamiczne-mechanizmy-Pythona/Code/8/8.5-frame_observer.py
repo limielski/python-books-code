@@ -7,10 +7,12 @@ def diagnostics():
     try:
         if sys.version_info >= (3, 16):
             observer = weakref.ref(frame)
-            assert observer() is frame
+            if not (observer() is frame):
+                raise AssertionError("Nieoczekiwany wynik próby 8.5")
         else:
             name = frame.f_code.co_name
-            assert name == "diagnostics"
+            if not (name == "diagnostics"):
+                raise AssertionError("Nieoczekiwany wynik próby 8.5")
     finally:
         del frame
 

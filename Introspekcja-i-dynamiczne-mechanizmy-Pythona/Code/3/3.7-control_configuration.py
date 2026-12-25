@@ -1,3 +1,8 @@
+def check(condition):
+    if not condition:
+        raise AssertionError("Niespełniony warunek w próbie 3.7")
+
+
 class Settings:
     __slots__ = ("_threshold", "note")
 
@@ -34,7 +39,7 @@ def delete_field(settings, name):
 
 settings = Settings()
 set_field(settings, "threshold", 8)
-assert settings.threshold == 8
+check(settings.threshold == 8)
 
 for name, value in (("_threshold", 0), ("threshold", -1)):
     try:
@@ -43,15 +48,15 @@ for name, value in (("_threshold", 0), ("threshold", -1)):
         print(error)
     else:
         raise AssertionError("Oczekiwano ValueError")
-    assert settings.threshold == 8
+    check(settings.threshold == 8)
 
-assert getattr(settings, "note", MISSING) is MISSING
+check(getattr(settings, "note", MISSING) is MISSING)
 set_field(settings, "note", None)
-assert getattr(settings, "note", MISSING) is None
+check(getattr(settings, "note", MISSING) is None)
 set_field(settings, "note", "do kontroli")
-assert settings.note == "do kontroli"
+check(settings.note == "do kontroli")
 delete_field(settings, "note")
-assert getattr(settings, "note", MISSING) is MISSING
+check(getattr(settings, "note", MISSING) is MISSING)
 
 try:
     delete_field(settings, "note")
@@ -63,7 +68,7 @@ else:
 try:
     delete_field(settings, "threshold")
 except ValueError:
-    assert settings.threshold == 8
+    check(settings.threshold == 8)
 else:
     raise AssertionError("Oczekiwano ValueError")
 
@@ -82,5 +87,5 @@ class Panel:
 panel = Panel()
 setattr(panel, "mode", "active")
 delattr(panel, "mode")
-assert panel.mode == "standby"
+check(panel.mode == "standby")
 print("Widoczny ponownie tryb klasy:", panel.mode)

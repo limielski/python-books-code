@@ -13,6 +13,8 @@ class Part:
     count: int
 
     def __post_init__(self):
+        if type(self.code) is not str or type(self.count) is not int:
+            raise TypeError("Kod musi być napisem, a liczba sztuk liczbą całkowitą")
         if not self.code.strip() or self.count < 0:
             raise ValueError("Wymagany kod i nieujemna liczba sztuk")
 
@@ -27,7 +29,9 @@ def parse_part(raw: object) -> Part:
 
 
 payload: PartPayload = {"code": "A", "count": 2}
-assert parse_part(payload) == Part("A", 2)
+part = parse_part(payload)
+if part != Part("A", 2):
+    raise AssertionError("Zmieniono treść rekordu")
 for raw, expected in (
     (["A", 2], ValueError), ({"code": "A"}, ValueError),
     ({"code": "A", "count": 2, "date": "dziś"}, ValueError),
@@ -40,4 +44,4 @@ for raw, expected in (
         pass
     else:
         raise AssertionError(f"Przyjęto wadliwe dane {raw!r}")
-print(parse_part(payload))
+print(part)

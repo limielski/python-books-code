@@ -45,7 +45,6 @@ class Report:
 MODELS = (Sensor, Relay, CompactSensor)
 FIELDS = ("code", "reading", "unit")
 METHODS = ("report",)
-MISSING = object()
 
 
 def approved_type(device):
@@ -57,11 +56,18 @@ def approved_type(device):
 
 def describe_sensor(device):
     cls = approved_type(device)
+    missing = object()
     fields = tuple(name for name in FIELDS
-                   if getattr_static(device, name, MISSING) is not MISSING)
-    methods = tuple(name for name in METHODS
-                    if type(getattr_static(device, name, MISSING)) is FunctionType)
-    return Report(cls.__name__, fields, methods)
+                   if getattr_static(device, name, missing) is not missing)
+
+    # Tylko te dwa znane modele mają zwykły słownik instancji.
+    namespace = {} if cls is CompactSensor else vars(device)
+    methods = []
+    for name in METHODS:
+        raw = getattr_static(device, name, missing)
+        if name not in namespace and type(raw) is FunctionType:
+            methods.append(name)
+    return Report(cls.__name__, fields, tuple(methods))
 
 
 def read_measurement(device):
@@ -72,8 +78,10 @@ def read_measurement(device):
 if __name__ == "__main__":
     relay = Relay("B", 12)
     description = describe_sensor(relay)
-    assert description == Report("Relay", ("code", "reading", "unit"), ("report",))
-    assert relay.reads == 0
+    expected = Report("Relay", ("code", "reading", "unit"), ("report",))
+    if description != expected or relay.reads != 0:
+        raise AssertionError("Sprawdź raport i licznik odczytów")
     print(description)
     print("Pomiar wykonany przez jawną operację:", read_measurement(relay))
-    assert relay.reads == 1
+    if relay.reads != 1:
+        raise AssertionError("Wymagany jeden pomiar")

@@ -27,6 +27,8 @@ else:
     else:
         raise AssertionError("Oczekiwano niezwiązanej nazwy")
 
-assert text.parameters["value"].annotation == "SensorReading"
-assert text.bind("dane").arguments == {"value": "dane"}
+if not (text.parameters["value"].annotation == "SensorReading"):
+    raise AssertionError("Nieoczekiwany wynik próby 5.5")
+if not (text.bind("dane").arguments == {"value": "dane"}):
+    raise AssertionError("Nieoczekiwany wynik próby 5.5")
 print("Opis:", text.parameters["value"].annotation)

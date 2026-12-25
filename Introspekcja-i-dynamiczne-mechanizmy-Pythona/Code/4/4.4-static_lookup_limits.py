@@ -1,6 +1,11 @@
 from inspect import getattr_static
 
 
+def check(condition):
+    if not condition:
+        raise AssertionError("Niespełniony warunek w próbie 4.4")
+
+
 class Panel:
     def __init__(self):
         self.note = "przegląd"
@@ -29,12 +34,12 @@ class Value:
 
 panel = Panel()
 MISSING = object()
-assert getattr_static(panel, "label", MISSING) is MISSING
-assert getattr_static(panel, "note", MISSING) is MISSING
-assert panel.effects == []
-assert panel.note == "przegląd"
-assert panel.label == "panel"
-assert panel.effects == ["label"]
+check(getattr_static(panel, "label", MISSING) is MISSING)
+check(getattr_static(panel, "note", MISSING) is MISSING)
+check(panel.effects == [])
+check(panel.note == "przegląd")
+check(panel.label == "panel")
+check(panel.effects == ["label"])
 
 value = Value()
 class Record:
@@ -42,7 +47,7 @@ class Record:
 
 
 raw = getattr_static(Record(), "sample")
-assert raw is value and value.formats == 0
+check(raw is value and value.formats == 0)
 description = repr(raw)
-assert value.formats == 1
+check(value.formats == 1)
 print("Pominięta nazwa wyliczana i pole instancji; jawny repr:", description)

@@ -1,3 +1,8 @@
+def check(condition):
+    if not condition:
+        raise AssertionError("Niespełniony warunek w próbie 6.2")
+
+
 class Source:
     tag = "baza"
 
@@ -25,10 +30,10 @@ class ReversedEnd(Right, Left):
     pass
 
 
-assert End.__mro__ == (End, Left, Right, Source, object)
-assert End.tag == "prawa gałąź"
-assert End().path() == ("Left", "Right", "Source")
-assert ReversedEnd().path() == ("Right", "Left", "Source")
+check(End.__mro__ == (End, Left, Right, Source, object))
+check(End.tag == "prawa gałąź")
+check(End().path() == ("Left", "Right", "Source"))
+check(ReversedEnd().path() == ("Right", "Left", "Source"))
 print("Źródło tag:", End.tag, "kolejność wykonania:", End().path())
 try:
     class Inconsistent(End, ReversedEnd):

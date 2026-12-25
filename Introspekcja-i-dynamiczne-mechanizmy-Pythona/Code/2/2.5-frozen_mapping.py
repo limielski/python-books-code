@@ -2,15 +2,20 @@
 from collections.abc import Mapping
 
 
+def check(condition):
+    if not condition:
+        raise AssertionError("Niespełniony warunek w próbie 2.5")
+
+
 settings = {"threshold": 12, "tags": ["wzorcowy"]}
 snapshot = frozendict(settings)
 settings["threshold"] = 9
 settings["tags"].append("do kontroli")
 
-assert isinstance(snapshot, Mapping)
-assert not isinstance(snapshot, dict)
-assert snapshot["threshold"] == 12
-assert snapshot["tags"] is settings["tags"]
+check(isinstance(snapshot, Mapping))
+check(not isinstance(snapshot, dict))
+check(snapshot["threshold"] == 12)
+check(snapshot["tags"] is settings["tags"])
 
 try:
     snapshot["threshold"] = 20

@@ -1,6 +1,11 @@
 from inspect import getmembers, getmembers_static
 
 
+def check(condition):
+    if not condition:
+        raise AssertionError("Niespełniony warunek w próbie 5.4")
+
+
 class Meter:
     def __init__(self):
         self.reads = 0
@@ -26,8 +31,9 @@ for first, second in (
         before = meter.reads, meter.enumerations
         result = dict(enumerate_members(meter))
         results[enumerate_members.__name__] = result["reading"]
-        assert meter.enumerations == before[1] + 1
-        assert meter.reads - before[0] == (enumerate_members is getmembers)
-    assert results["getmembers_static"] is vars(Meter)["reading"]
-    assert results["getmembers"] == 7
-    print(first.__name__, "→", second.__name__, "odczyty:", meter.reads)
+        check(meter.enumerations == before[1] + 1)
+        check(meter.reads - before[0] == (enumerate_members is getmembers))
+    check(results["getmembers_static"] is vars(Meter)["reading"])
+    check(results["getmembers"] == 7)
+    print(first.__name__, "→", second.__name__,
+          "odczyty:", meter.reads, "wyliczenia:", meter.enumerations)

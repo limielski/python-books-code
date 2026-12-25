@@ -21,32 +21,47 @@ def observe(obj, state_attr, fallback):
     return fallback(obj)
 
 
+def check_state(actual, expected):
+    if actual != expected:
+        raise AssertionError(f"Stan {actual}, oczekiwano {expected}")
+
+
 async def main():
     stream = changes()
+
     def state():
         return observe(stream, "ag_state", inspect.getasyncgenstate)
 
     try:
-        assert state() == "AGEN_CREATED"
-        assert await anext(stream) == 12
-        assert state() == "AGEN_SUSPENDED"
+        check_state(state(), "AGEN_CREATED")
+        first = await anext(stream)
+        if first != 12:
+            raise AssertionError("Niewłaściwa próbka asynchroniczna")
+        check_state(state(), "AGEN_SUSPENDED")
     finally:
         await stream.aclose()
-    assert state() == "AGEN_CLOSED"
+    check_state(state(), "AGEN_CLOSED")
 
 
 iterator = samples()
 coroutine = reading()
 try:
-    assert observe(iterator, "gi_state", inspect.getgeneratorstate) == "GEN_CREATED"
-    assert next(iterator) == 12
-    assert observe(iterator, "gi_state", inspect.getgeneratorstate) == "GEN_SUSPENDED"
-    assert observe(coroutine, "cr_state", inspect.getcoroutinestate) == "CORO_CREATED"
+    state = observe(iterator, "gi_state", inspect.getgeneratorstate)
+    check_state(state, "GEN_CREATED")
+    first = next(iterator)
+    if first != 12:
+        raise AssertionError("Niewłaściwa próbka")
+    state = observe(iterator, "gi_state", inspect.getgeneratorstate)
+    check_state(state, "GEN_SUSPENDED")
+    state = observe(coroutine, "cr_state", inspect.getcoroutinestate)
+    check_state(state, "CORO_CREATED")
 finally:
     iterator.close()
     coroutine.close()
 
-assert observe(iterator, "gi_state", inspect.getgeneratorstate) == "GEN_CLOSED"
-assert observe(coroutine, "cr_state", inspect.getcoroutinestate) == "CORO_CLOSED"
+state = observe(iterator, "gi_state", inspect.getgeneratorstate)
+check_state(state, "GEN_CLOSED")
+state = observe(coroutine, "cr_state", inspect.getcoroutinestate)
+check_state(state, "CORO_CLOSED")
 asyncio.run(main())
 print("Obserwacja stanu nie pobrała żadnego dodatkowego elementu")

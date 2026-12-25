@@ -30,15 +30,19 @@ def measure(klass, count):
 
 reading = CompactReading(42)
 reference = ref(reading)
-assert reference() is reading
+if reference() is not reading:
+    raise AssertionError("Brak odczytu tuż po utworzeniu")
 alias = reading
 del reading
 gc.collect()
-assert reference() is alias
+if reference() is not alias:
+    raise AssertionError("Alias powinien utrzymywać obiekt przy życiu")
 del alias
 gc.collect()
-assert reference() is None
-print("Po zwolnieniu odczytu referencja zwraca None")
+observed = reference()
+if observed is not None:
+    raise AssertionError("Obiekt nadal żyje")
+print("Po zwolnieniu odczytu referencja zwraca", observed)
 
 if sys.argv[1:] == ["--memory"]:
     for klass in (PlainReading, CompactReading):

@@ -1,6 +1,11 @@
 from inspect import getattr_static
 
 
+def check(condition):
+    if not condition:
+        raise AssertionError("Niespełniony warunek w próbie 8.2")
+
+
 MISSING = object()
 
 
@@ -28,7 +33,7 @@ def declared_names(gauge, names):
 
 gauge = Gauge()
 wanted = ("reading", "unknown", "code")
-assert declared_names(gauge, wanted) == ("reading", "code")
-assert declared_names(gauge, tuple(reversed(wanted))) == ("code", "reading")
-assert gauge.effects == 0
+check(declared_names(gauge, wanted) == ("reading", "code"))
+check(declared_names(gauge, tuple(reversed(wanted))) == ("code", "reading"))
+check(gauge.effects == 0)
 print("Zadeklarowane nazwy:", declared_names(gauge, wanted))

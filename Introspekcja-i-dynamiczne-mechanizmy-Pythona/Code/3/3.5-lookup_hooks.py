@@ -25,14 +25,17 @@ class Station:
 station = Station()
 trace = vars(station)["trace"]
 trace.clear()
-assert getattr(station, "label") == "stacja A"
-assert trace == ["label", "code"]
+label = getattr(station, "label")
+if label != "stacja A" or trace != ["label", "code"]:
+    raise AssertionError("Niewłaściwa etykieta lub kolejność odczytów")
 print("Odczyt nazwy wyliczanej:", trace)
 
-assert "label" not in vars(station)
-assert not hasattr(station, "reading")
+stored = "label" in vars(station)
+available = hasattr(station, "reading")
 missing = object()
-assert getattr(station, "reading", missing) is missing
+value = getattr(station, "reading", missing)
+if stored or available or value is not missing:
+    raise AssertionError("Sprawdź nazwę wyliczaną i brak próbki")
 try:
     getattr(station, "reading")
 except AttributeError as error:

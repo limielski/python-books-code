@@ -1,6 +1,11 @@
 from inspect import signature
 
 
+def check(condition):
+    if not condition:
+        raise AssertionError("Niespełniony warunek w próbie 7.2")
+
+
 class CommandRegistry:
     def __init__(self):
         self._entries = {}
@@ -50,9 +55,9 @@ if __name__ == "__main__":
     registry = CommandRegistry()
     registry.register("show", meter.report)
     registry.register("ping", lambda: "gotowe")
-    assert registry.names() == ("ping", "show")
-    assert registry.parameters("show") == ("unit", "precision")
-    assert meter.entries == meter.reads == 0
+    check(registry.names() == ("ping", "show"))
+    check(registry.parameters("show") == ("unit", "precision"))
+    check(meter.entries == meter.reads == 0)
     report = registry.invoke("show", precision=0)
-    assert report == "12 V" and meter.entries == meter.reads == 1
+    check(report == "12 V" and meter.entries == meter.reads == 1)
     print(registry.names(), registry.parameters("show"), report)

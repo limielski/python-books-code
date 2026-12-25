@@ -24,7 +24,9 @@ flexible = ExtendedReading("A", 12)
 assert not hasattr(compact, "__dict__")
 assert hasattr(flexible, "__dict__")
 assert "value" in Reading.__slots__ and "value" not in TaggedReading.__slots__
-assert ref(compact)() is compact
+reference = ref(compact)
+if reference() is not compact:
+    raise AssertionError("Referencja nie wskazuje na odczyt")
 try:
     compact.extra = True
 except AttributeError:

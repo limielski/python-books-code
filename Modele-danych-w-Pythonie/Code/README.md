@@ -12,3 +12,8 @@ Kod zapowiadany od 3.16 ma wariant zgodny z bieżącymi wersjami.
 W próbie słabej referencji można dopisać `--memory`, aby zmierzyć
 bieżące śledzone alokacje dwóch kolekcji. Próba zatwierdzania pliku
 sama tworzy katalog tymczasowy i usuwa go po zakończeniu.
+
+W katalogu Code wykonaj `python3 -m unittest discover -s tests`, a potem
+`python3 -O -m unittest discover -s tests`. Testy korzystają z plików
+w rozdziałach 3, 6, 7, 9 i 10. Przykład połączenia migawek z historią
+znajdziesz w metodzie `test_snapshot_and_replay` w `tests/test_tom17.py`.

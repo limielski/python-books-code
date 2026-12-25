@@ -1,6 +1,11 @@
 from inspect import isclass
 
 
+def check(condition):
+    if not condition:
+        raise AssertionError("Niespełniony warunek w próbie 1.2")
+
+
 class Sensor:
     def __init__(self, value):
         self.value = value
@@ -27,11 +32,11 @@ examples = (
 )
 for device, expected in examples:
     classification = identify(device)
-    assert classification == expected
+    check(classification == expected)
     print(*classification)
 
 relay = examples[2][0]
-assert type(relay) is Relay and type(relay) is not Sensor
-assert issubclass(Relay, Sensor)
-assert isclass(Relay) and not isclass(relay)
-assert isinstance(True, int) and type(True) is bool
+check(type(relay) is Relay and type(relay) is not Sensor)
+check(issubclass(Relay, Sensor))
+check(isclass(Relay) and not isclass(relay))
+check(isinstance(True, int) and type(True) is bool)

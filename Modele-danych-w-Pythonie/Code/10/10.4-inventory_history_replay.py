@@ -30,6 +30,11 @@ class Ledger:
         return Ledger(tuple(sorted(counts.items())), self.events + (event,))
 
 
+def stock_from_parts(parts):
+    # Migawka sprawdziła już typy, nieujemne liczby i unikatowość kodów.
+    return tuple(sorted((p.code, p.count) for p in parts if p.count != 0))
+
+
 def validate_replay(saved: Ledger) -> Ledger:
     if type(saved.stock) is not tuple or any(
         type(item) is not tuple or len(item) != 2
@@ -51,15 +56,22 @@ def validate_replay(saved: Ledger) -> Ledger:
 
 
 initial = Ledger()
-assert initial.apply(Change("B", -1)) is initial
+refused = initial.apply(Change("B", -1))
+if refused is not initial:
+    raise AssertionError("Wydanie z pustego magazynu zmieniło stan")
 accepted = initial.apply(Change("B", 3)).apply(Change("A", 1))
 after = accepted.apply(Change("B", -2))
-assert after is not accepted and len(after.events) == 3
-assert after.stock == (("A", 1), ("B", 1))
-assert accepted.stock == (("A", 1), ("B", 3))
-assert after.apply(Change("B", -2)) is after
-assert after.apply(Change("B", -1)).stock == (("A", 1),)
-assert validate_replay(after) == after
+if after.stock != (("A", 1), ("B", 1)) or len(after.events) != 3:
+    raise AssertionError("Niewłaściwy stan lub historia po wydaniu")
+if accepted.stock != (("A", 1), ("B", 3)):
+    raise AssertionError("Wydanie zmieniło wcześniejszy stan")
+refused = after.apply(Change("B", -2))
+last = after.apply(Change("B", -1))
+if refused is not after or last.stock != (("A", 1),):
+    raise AssertionError("Sprawdź odmowę i wydanie ostatniej sztuki")
+replayed = validate_replay(after)
+if replayed != after:
+    raise AssertionError("Odtworzenie zmieniło ewidencję")
 for inconsistent in (
     Ledger((("A", 2), ("B", 1)), after.events),
     Ledger(after.stock, (Change("B", -1),) + after.events),

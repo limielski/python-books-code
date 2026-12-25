@@ -26,7 +26,9 @@ assert separate.parts is not original.parts
 shallow.parts.append("B")
 assert original.parts == ["A", "B"] and separate.parts == ["A"]
 assert original.label == "północ"
-assert copy_replace(Point(1, 2), y=3) == Point(1, 3)
+changed = copy_replace(Point(1, 2), y=3)
+if changed != Point(1, 3):
+    raise AssertionError("Niewłaściwa współrzędna po zmianie")
 try:
     replace(original, label=" ")
 except ValueError:

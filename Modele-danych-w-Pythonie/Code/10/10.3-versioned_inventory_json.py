@@ -71,8 +71,8 @@ filled = Snapshot("Łódź", (Part("Ł-01", 2), Part("B", 0)))
 for before in (empty, filled):
     document = encode(before)
     after = decode(document)
-    assert after == before and after is not before
-    assert encode(after) == document
+    if after != before or after is before or encode(after) != document:
+        raise AssertionError("Odtworzenie zmieniło treść lub nie utworzyło migawki")
     print(document)
 for malformed in (
     '{', '{"schema": true, "lab": "A", "parts": []}',

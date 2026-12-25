@@ -33,14 +33,17 @@ class Store:
 store = Store()
 store.add(4)
 before = store.view()
-assert not store.take(5)
-assert store.view() == before
+issued = store.take(5)
+if issued or store.view() != before:
+    raise AssertionError("Nie można wydać pięciu sztuk z czterech")
 try:
     store.add(True)
 except ValueError:
-    assert store.view() == before
+    if store.view() != before:
+        raise AssertionError("Błąd argumentu zmienił zapas")
 else:
     raise AssertionError("Przyjęto bool jako liczbę sztuk")
-assert store.take(1)
-assert store.view() == StockView(3) and before == StockView(4)
+issued = store.take(1)
+if not issued or store.view() != StockView(3) or before != StockView(4):
+    raise AssertionError("Sprawdź wydanie jednej sztuki i trwałość migawki")
 print("Stan teraz:", store.view(), "wcześniejsza migawka:", before)

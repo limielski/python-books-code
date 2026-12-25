@@ -1,3 +1,8 @@
+def check(condition):
+    if not condition:
+        raise AssertionError("Niespełniony warunek w próbie 2.4")
+
+
 class CompactSensor:
     __slots__ = ("code",)
 
@@ -24,15 +29,15 @@ def snapshot_fields(device):
 
 compact = CompactSensor("X")
 extended = ExtendedSensor("Y")
-assert compact.code == "X"
-assert "code" in vars(CompactSensor)
-assert snapshot_fields(compact) is None
-assert snapshot_fields(EmptyConfig()) == {}
-assert snapshot_fields(extended) == {}
+check(compact.code == "X")
+check("code" in vars(CompactSensor))
+check(snapshot_fields(compact) is None)
+check(snapshot_fields(EmptyConfig()) == {})
+check(snapshot_fields(extended) == {})
 
 extended.note = None
-assert snapshot_fields(extended) == {"note": None}
-assert extended.code == "Y" and "code" not in vars(extended)
+check(snapshot_fields(extended) == {"note": None})
+check(extended.code == "Y" and "code" not in vars(extended))
 print("Bez słownika:", snapshot_fields(compact), "kod:", compact.code)
 print("Pusty słownik oraz słownik z wpisem:", snapshot_fields(EmptyConfig()),
       snapshot_fields(extended))

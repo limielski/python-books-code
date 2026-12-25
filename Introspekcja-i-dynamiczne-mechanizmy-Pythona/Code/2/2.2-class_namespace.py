@@ -1,6 +1,11 @@
 from types import MappingProxyType
 
 
+def check(condition):
+    if not condition:
+        raise AssertionError("Niespełniony warunek w próbie 2.2")
+
+
 class Device:
     network = "LAN"
 
@@ -9,14 +14,14 @@ device = Device()
 device.code = "A"
 namespace = vars(Device)
 snapshot = dict(namespace)
-assert isinstance(namespace, MappingProxyType)
-assert "network" not in vars(device) and device.network == "LAN"
+check(isinstance(namespace, MappingProxyType))
+check("network" not in vars(device) and device.network == "LAN")
 
 device.network = "LAB"
 Device.network = "WAN"
-assert device.network == "LAB"
-assert namespace["network"] == "WAN"
-assert snapshot["network"] == "LAN"
+check(device.network == "LAB")
+check(namespace["network"] == "WAN")
+check(snapshot["network"] == "LAN")
 
 try:
     namespace["network"] = "USB"
@@ -26,5 +31,5 @@ else:
     raise AssertionError("Oczekiwano TypeError")
 
 del device.network
-assert device.network == "WAN"
+check(device.network == "WAN")
 print("Kopia, odsłonięty atrybut klasy:", snapshot["network"], device.network)

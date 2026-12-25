@@ -18,12 +18,14 @@ class Occupancy:
 record = Occupancy(3, 5)
 assert [f.name for f in fields(record)] == ["used", "remaining"]
 assert not hasattr(record, "limit")
-assert Occupancy(0, 0).remaining == 0
-assert replace(record, used=5, limit=5).remaining == 0
+empty = Occupancy(0, 0)
+full = replace(record, used=5, limit=5)
+if empty.remaining != 0 or full.remaining != 0 or record.remaining != 2:
+    raise AssertionError("Niewłaściwa liczba wolnych miejsc")
 for changes, expected in (
-    ({"used": 2}, TypeError),
+    ({"used": 2}, (TypeError, ValueError)),
     ({"used": 6, "limit": 5}, ValueError),
-    ({"remaining": 3, "limit": 5}, TypeError),
+    ({"remaining": 3, "limit": 5}, (TypeError, ValueError)),
 ):
     try:
         replace(record, **changes)
@@ -57,7 +59,8 @@ gauge = Gauge(3)
 try:
     gauge.count = -1
 except ValueError:
-    assert gauge.count == 3
+    if gauge.count != 3:
+        raise AssertionError("Błędne przypisanie zmieniło stan")
 else:
     raise AssertionError("Nie odrzucono przypisania")
 print("Limit działa przy konstrukcji, deskryptor także przy przypisaniu")

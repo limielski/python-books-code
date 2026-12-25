@@ -3,16 +3,21 @@ from copy import copy, deepcopy
 from types import SimpleNamespace
 
 
+def check(condition):
+    if not condition:
+        raise AssertionError("Niespełniony warunek w próbie 3.2")
+
+
 MISSING = sentinel("MISSING")
 station = SimpleNamespace(note=None, attempts=0, ready=False, code="")
 
-assert copy(MISSING) is MISSING and deepcopy(MISSING) is MISSING
-assert sentinel("MISSING") is not MISSING
-assert getattr(station, "note", MISSING) is None
-assert getattr(station, "operator", MISSING) is MISSING
-assert getattr(station, "attempts", MISSING) == 0
-assert getattr(station, "ready", MISSING) is False
-assert getattr(station, "code", MISSING) == ""
+check(copy(MISSING) is MISSING and deepcopy(MISSING) is MISSING)
+check(sentinel("MISSING") is not MISSING)
+check(getattr(station, "note", MISSING) is None)
+check(getattr(station, "operator", MISSING) is MISSING)
+check(getattr(station, "attempts", MISSING) == 0)
+check(getattr(station, "ready", MISSING) is False)
+check(getattr(station, "code", MISSING) == "")
 
 for name in ("note", "operator", "attempts", "ready", "code"):
     value = getattr(station, name, MISSING)

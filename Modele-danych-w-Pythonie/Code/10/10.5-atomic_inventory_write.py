@@ -30,11 +30,14 @@ with TemporaryDirectory() as directory:
     try:
         write_inventory(target, next_document, before_commit=interrupt)
     except RuntimeError as error:
-        assert target.read_bytes() == original
-        assert list(target.parent.iterdir()) == [target]
+        if target.read_bytes() != original:
+            raise AssertionError("Przerwanie naruszyło poprzedni plik")
+        if list(target.parent.iterdir()) != [target]:
+            raise AssertionError("Pozostały pliki robocze")
         print(error)
     else:
         raise AssertionError("Oczekiwano przerwania zapisu")
     write_inventory(target, next_document)
-    assert target.read_text(encoding="utf-8") == next_document
+    if target.read_text(encoding="utf-8") != next_document:
+        raise AssertionError("Zapisana treść różni się od oczekiwanej")
     print("Pełna zawartość zatwierdzona")

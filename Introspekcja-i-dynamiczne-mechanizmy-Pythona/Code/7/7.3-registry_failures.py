@@ -17,19 +17,29 @@ def expect(error_type, operation):
     raise AssertionError(f"Oczekiwano {error_type.__name__}")
 
 
+def counters(expected):
+    actual = meter.entries, meter.reads
+    if actual != expected:
+        raise AssertionError(f"Liczniki {actual}, oczekiwano {expected}")
+    return actual
+
+
 expect(KeyError, lambda: registry.invoke("reset"))
 expect(TypeError, lambda: registry.invoke("show", digits=2))
-assert meter.entries == meter.reads == 0
+entries, reads = counters((0, 0))
+print(f"Błędny kształt: {entries} wejść i {reads} odczytów.")
 expect(ValueError, lambda: registry.register("show", lambda: "nadpisanie"))
 expect(TypeError, lambda: registry.register("wrong", 42))
 expect(ValueError, lambda: registry.register("", meter.report))
 expect(ValueError, lambda: registry.register("builtin", iter))
-assert registry.names() == ("show",)
-assert not other.names()
+if registry.names() != ("show",) or other.names():
+    raise AssertionError("Niewłaściwa zawartość rejestrów")
 
 expect(TypeError, lambda: registry.invoke("show", precision="dwa"))
-assert (meter.entries, meter.reads) == (1, 0)
-assert registry.invoke("show", precision=0) == "12 V"
-assert (meter.entries, meter.reads) == (2, 1)
-print("Błędny kształt: 0 wejść i 0 odczytów.")
-print("Błędna wartość: 1 wejście i 0 odczytów; po poprawnej próbie: 2 wejścia i 1 odczyt.")
+bad_entries, bad_reads = counters((1, 0))
+result = registry.invoke("show", precision=0)
+if result != "12 V":
+    raise AssertionError("Niepoprawny raport")
+entries, reads = counters((2, 1))
+print(f"Błędna wartość: {bad_entries} wejście i {bad_reads} odczytów; "
+      f"po poprawnej próbie: {entries} wejścia i {reads} odczyt.")

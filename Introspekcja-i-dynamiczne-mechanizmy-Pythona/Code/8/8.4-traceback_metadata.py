@@ -17,6 +17,8 @@ def diagnostic():
 
 
 summary = diagnostic()
-assert summary == ("odczyt nieudany", ("diagnostic", "acquire"))
-assert "dane przykładowe" not in repr(summary)
+if not (summary == ("odczyt nieudany", ("diagnostic", "acquire"))):
+    raise AssertionError("Nieoczekiwany wynik próby 8.4")
+if not ("dane przykładowe" not in repr(summary)):
+    raise AssertionError("Nieoczekiwany wynik próby 8.4")
 print(*summary)

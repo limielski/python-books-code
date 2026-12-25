@@ -8,8 +8,9 @@ class Station:
 
 station = Station()
 actions = {"ping": station.ping}
-assert actions["ping"]() == "gotowe"
+response = actions["ping"]()
+assert response == "gotowe"
 get = actions.get("reset")
 assert get is None
 print("Dostępne polecenia:", tuple(actions))
-print("Odpowiedź:", actions["ping"]())
+print("Odpowiedź:", response)

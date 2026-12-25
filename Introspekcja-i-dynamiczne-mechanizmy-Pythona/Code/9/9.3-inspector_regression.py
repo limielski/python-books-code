@@ -41,7 +41,8 @@ for rejected in (Unknown(), FurtherRelay("Z", 5)):
             pass
         else:
             raise AssertionError("Obcy typ powinien zostać odrzucony")
-assert effects == []
+if effects:
+    raise AssertionError("Inspektor wykonał kod obcego obiektu")
 
 relay = Relay("B", 12)
 relay.service_token = "dane tylko do serwisu"
@@ -56,18 +57,23 @@ with patch.dict(describe.__globals__):
 
     describe.__globals__["getattr_static"] = recorded_lookup
     actual = describe(relay)
-    assert names == ["code", "reading", "unit", "report"]
+    if names != ["code", "reading", "unit", "report"]:
+        raise AssertionError("Inna kolejność lub liczba sprawdzeń")
 
-assert actual == describe(relay) == expected
-assert relay.reads == 0
-assert "service_token" not in repr(actual)
-assert "dane tylko do serwisu" not in repr(actual)
-assert read(relay) == 12 and relay.reads == 1
+again = describe(relay)
+if actual != expected or again != expected or relay.reads != 0:
+    raise AssertionError("Opis powinien być powtarzalny i nie pobierać próbki")
+if "service_token" in repr(actual) or "dane tylko do serwisu" in repr(actual):
+    raise AssertionError("Raport zawiera prywatne dane")
+measurement = read(relay)
+if measurement != 12 or relay.reads != 1:
+    raise AssertionError("Oczekiwano jednego pomiaru o wartości 12")
 
 compact = CompactSensor("C")
 compact_report = describe(compact)
-assert compact_report == Report("CompactSensor", ("code", "reading", "unit"), ("report",))
-assert not hasattr(compact, "__dict__")
+expected = Report("CompactSensor", ("code", "reading", "unit"), ("report",))
+if compact_report != expected or hasattr(compact, "__dict__"):
+    raise AssertionError("Sprawdź opis urządzenia ze slotami")
 try:
     read(compact)
 except AttributeError:
@@ -75,9 +81,18 @@ except AttributeError:
 else:
     raise AssertionError("Nieustawiony slot nadal nie ma wartości")
 compact.reading = None
-assert read(compact) is None and describe(compact) == compact_report
+value = read(compact)
+if value is not None or describe(compact) != compact_report:
+    raise AssertionError("Ustawienie None nie zmienia deklaracji slotu")
 
 sensor = Sensor("A", 8)
-sensor.report = "przesłonięcie"
-assert describe(sensor).methods == ()
+sensor.code = object()
+for shadow in ("przesłonięcie", lambda x: x, Sensor.report):
+    sensor.report = shadow
+    report = describe(sensor)
+    if report.methods or "code" not in report.fields:
+        raise AssertionError("Wpis instancji nie jest metodą klasy")
+del sensor.report
+if describe(sensor).methods != ("report",) or sensor.reads != 0:
+    raise AssertionError("Metoda powinna znów pochodzić z klasy")
 print("Kontrole przejścia, granicy wejścia, prywatności i slotów: OK")

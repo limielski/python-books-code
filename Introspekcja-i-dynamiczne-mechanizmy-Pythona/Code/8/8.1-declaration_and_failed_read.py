@@ -21,15 +21,18 @@ class Gauge:
 
 
 gauge = Gauge()
-assert getattr_static(gauge, "reading") is vars(Gauge)["reading"]
-assert gauge.reads == 0
-assert not hasattr(gauge, "reading")
-assert gauge.reads == 1
+declared = getattr_static(gauge, "reading")
+if declared is not vars(Gauge)["reading"] or gauge.reads != 0:
+    raise AssertionError("Sprawdzenie deklaracji zmieniło licznik")
+available = hasattr(gauge, "reading")
+if available or gauge.reads != 1:
+    raise AssertionError("Oczekiwano jednej nieudanej próby odczytu")
 
 try:
     getattr(gauge, "signal", None)
 except MissingSample:
-    assert gauge.reads == 2
+    if gauge.reads != 2:
+        raise AssertionError("Oczekiwano dwóch odczytów")
     print("Odczyt sygnału zgłosił udokumentowany błąd")
 else:
     raise AssertionError("Oczekiwano MissingSample")

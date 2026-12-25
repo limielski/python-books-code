@@ -5,6 +5,11 @@ from inspect import (
 from asyncio import run
 
 
+def check(condition):
+    if not condition:
+        raise AssertionError("Niespełniony warunek w próbie 6.5")
+
+
 def samples():
     yield 12
 
@@ -20,8 +25,8 @@ async def changes():
 async def inspect_async_generator():
     stream = changes()
     try:
-        assert isasyncgen(stream)
-        assert not isawaitable(stream)
+        check(isasyncgen(stream))
+        check(not isawaitable(stream))
     finally:
         await stream.aclose()
 
@@ -29,10 +34,10 @@ async def inspect_async_generator():
 iterator = samples()
 task = reading()
 try:
-    assert isgeneratorfunction(samples) and isgenerator(iterator)
-    assert iscoroutinefunction(reading) and iscoroutine(task)
-    assert isawaitable(task) and not iscoroutinefunction(task)
-    assert isasyncgenfunction(changes) and not iscoroutinefunction(changes)
+    check(isgeneratorfunction(samples) and isgenerator(iterator))
+    check(iscoroutinefunction(reading) and iscoroutine(task))
+    check(isawaitable(task) and not iscoroutinefunction(task))
+    check(isasyncgenfunction(changes) and not iscoroutinefunction(changes))
 finally:
     iterator.close()
     task.close()
