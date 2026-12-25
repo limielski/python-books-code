@@ -11,6 +11,6 @@ class BrokenStorage(Storage):
 
 obj = BrokenStorage()  # To się udaje
 try:
-    obj.save({"hp": 10})
+    obj.save({"charge": 10})
 except TypeError:
     print("Błąd ujawnia się podczas wywołania")

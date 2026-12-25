@@ -7,7 +7,7 @@ class Batch:
         self.devices.append(device_name)
 
 
-registry = Batch("Wilki")
+registry = Batch("Kalibracja 01")
 registry.add("Stanowisko A")
 registry.add("Stanowisko C")
 registry.add("Stanowisko B")

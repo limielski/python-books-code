@@ -22,12 +22,17 @@ def transform_all(values, transform):
 
 first = Calibration(offset=1, gain=2)
 second = Calibration(offset=-1)
-assert transform_all([2, 4], first) == [5, 9]
-assert transform_all([2], second) == [1]
-assert transform_all([2], make_transform(2, 1)) == [5]
+pair = transform_all([2, 4], first)
+single = transform_all([2], second)
+via_function = transform_all([2], make_transform(2, 1))
+if (pair, single, via_function) != ([5, 9], [1], [5]):
+    raise AssertionError("Błędny wynik kalibracji")
 initial_calls = first.calls
+if (initial_calls, second.calls) != (2, 1):
+    raise AssertionError("Błędna liczba wywołań")
 first.gain = 3
-assert transform_all([2], first) == [7]
-assert first.calls == initial_calls + 1
+updated = transform_all([2], first)
+if updated != [7] or first.calls != initial_calls + 1:
+    raise AssertionError("Błędna kalibracja po zmianie wzmocnienia")
 assert callable(lambda: 0)  # Nie przyjmie argumentu podanego przez klienta.
 print(first.calls, second.calls)

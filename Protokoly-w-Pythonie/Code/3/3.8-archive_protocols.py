@@ -15,6 +15,6 @@ class SampleArchive:
 archive = SampleArchive(["A-01", "A-02", "B-01"])
 print(repr(archive))          # SampleArchive(count=3)
 print("A-01" in archive)      # True
-first, second, *rest = archive
-print(first, second, rest)   # A-01 A-02 ['B-01']
+first, *rest = archive
+print(first, rest)           # A-01 ['A-02', 'B-01']
 print(list(archive))         # ['A-01', 'A-02', 'B-01']

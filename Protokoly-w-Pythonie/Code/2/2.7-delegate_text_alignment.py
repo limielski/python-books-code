@@ -25,6 +25,6 @@ class Device:
 
 
 device = Device("Stanowisko A", 100)
-print(f"|{device:short|>12}|")  # |      Stanowisko A|
-print(f"|{device:short|<12}|")  # |Stanowisko A      |
-print(f"{device:full}")        # Urządzenie Stanowisko A, naładowanie: 100%
+print(f"|{device:short|>18}|")  # |      Stanowisko A|
+print(f"|{device:short|<18}|")  # |Stanowisko A      |
+print(f"{device:full}")        # Urządzenie Stanowisko A, naładowanie: 100 %

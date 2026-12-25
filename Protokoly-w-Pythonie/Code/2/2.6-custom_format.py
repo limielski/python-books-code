@@ -20,8 +20,8 @@ class Device:
 
 
 device = Device("Stanowisko A", 100)
-print(f"{device}")                # Stanowisko A (100%)
+print(f"{device}")                # Stanowisko A (100 %)
 print(f"{device:short}")          # Stanowisko A
-print(f"{device:full}")           # Urządzenie Stanowisko A, naładowanie: 100%
+print(f"{device:full}")           # Urządzenie Stanowisko A, naładowanie: 100 %
 print(format(device, "short"))    # Stanowisko A
 print(f"{device!r}")              # Device(name='Stanowisko A', charge=100)

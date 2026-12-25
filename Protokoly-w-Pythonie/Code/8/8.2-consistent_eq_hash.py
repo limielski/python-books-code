@@ -13,6 +13,6 @@ class Device:
 
 first = Device(7, "Stanowisko A")
 restored = Device(7, "Stanowisko A z zapisu")
-readings = {first: ["Smok"]}
+readings = {first: ["Pomiar A"]}
 print(first == restored)       # True
-print(readings[restored])        # ['Smok']
+print(readings[restored])        # ['Pomiar A']

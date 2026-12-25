@@ -8,5 +8,5 @@ class Device:
 
 
 device = Device("Stanowisko A", 100)
-print(f"{device}")          # Stanowisko A (100%)
+print(f"{device}")          # Stanowisko A (100 %)
 # print(f"{device:short}")  # TypeError: unsupported format string passed to Device.__format__

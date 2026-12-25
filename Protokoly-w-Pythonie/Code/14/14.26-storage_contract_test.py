@@ -42,15 +42,18 @@ class JsonStorage(Storage):
 
 
 def check_storage(storage):
+    """Wywołuj na świeżym, pustym magazynie."""
     try:
         storage.load()
     except KeyError:
         pass
     else:
         raise AssertionError("Odczyt pustego magazynu powinien zgłosić błąd")
-    for value in ("kalibracja zakończona \u2713", ""):
+    for value in ("kalibracja zakończona", ""):
         storage.save(value)
-        assert storage.load() == value
+        restored = storage.load()
+        if restored != value:
+            raise AssertionError("Odczyt nie odtworzył raportu")
 
 
 with TemporaryDirectory() as directory:

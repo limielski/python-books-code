@@ -16,7 +16,7 @@ class EventStream:
         return event
 
 async def main():
-    async for event in EventStream(["start", "hit", "win"]):
+    async for event in EventStream(["start", "sample", "stop"]):
         print(event)
 
 asyncio.run(main())

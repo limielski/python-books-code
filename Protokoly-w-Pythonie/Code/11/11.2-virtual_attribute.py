@@ -1,13 +1,13 @@
 class Device:
     def __init__(self):
-        self.strength = 10
-        self.equipment_bonus = 3
+        self.base_power = 10
+        self.extra_power = 3
 
     def __getattr__(self, name):
         if name == "power":
-            return self.strength + self.equipment_bonus
+            return self.base_power + self.extra_power
         raise AttributeError(name)
 
 device = Device()
 print(device.power)  # 13
-print(device.strength)      # 10
+print(device.base_power)      # 10

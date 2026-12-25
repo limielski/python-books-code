@@ -20,12 +20,13 @@ class Batch:
         del self._devices[index]
 
 
-registry = Batch("Wilki")
+registry = Batch("Kalibracja 01")
 registry.add("Stanowisko A")
 registry.add("Stanowisko C")
 registry.add("Stanowisko B")
 
 print(len(registry))        # 3 (dzięki __len__)
 print(registry[0])          # Stanowisko A (dzięki __getitem__)
-registry[1] = "Stanowisko C"       # Zmiana elementu (dzięki __setitem__)
-print(registry[0:2])        # ['Stanowisko A', 'Stanowisko C'] (wycinek obsłużony automatycznie!)
+print(registry[:2])         # Przed zmianą: A i C
+registry[1] = "Stanowisko D"       # Zmiana elementu (dzięki __setitem__)
+print(registry[0:2])        # ['Stanowisko A', 'Stanowisko D']

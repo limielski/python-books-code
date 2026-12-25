@@ -24,7 +24,8 @@ assert first == restored and first is not restored
 assert first.__eq__(("S1", 75)) is NotImplemented
 assert first != ("S1", 75)
 registry = Registry()
-assert registry.add(first)
-assert not registry.add(first)
-assert registry.add(restored)
+accepted = [registry.add(item) for item in (first, first, restored)]
+if accepted != [True, False, True] or len(registry._items) != 2:
+    raise AssertionError("Niepoprawna rejestracja migawek")
+print(accepted)
 print("Równe migawki mogą pochodzić z osobnych rejestracji")

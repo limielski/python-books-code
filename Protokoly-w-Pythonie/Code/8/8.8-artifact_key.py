@@ -5,7 +5,7 @@ class ArtifactKey:
     kind: str
     serial: int
 
-catalog = {ArtifactKey("amulet", 1): "Amulet ochrony"}
-print(catalog[ArtifactKey("amulet", 1)])  # Amulet ochrony
-artifacts = {ArtifactKey("amulet", 1), ArtifactKey("amulet", 1)}
-print(len(artifacts))  # 1
+catalog = {ArtifactKey("kwarc", 1): "Próbka kwarcu"}
+print(catalog[ArtifactKey("kwarc", 1)])  # Próbka kwarcu
+samples = {ArtifactKey("kwarc", 1), ArtifactKey("kwarc", 1)}
+print(len(samples))  # 1

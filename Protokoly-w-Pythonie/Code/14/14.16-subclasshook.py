@@ -19,3 +19,11 @@ class ExternalStorage:
 
 print(issubclass(ExternalStorage, Storage))  # True
 print(isinstance(ExternalStorage(), Storage))  # True
+
+
+class Fake:
+    save = "tekst"
+
+
+print(issubclass(Fake, Storage))  # True
+print(callable(Fake().save))     # False

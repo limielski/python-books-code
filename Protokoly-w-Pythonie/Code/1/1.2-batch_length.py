@@ -10,7 +10,7 @@ class Batch:
         return len(self.devices)
 
 
-registry = Batch("Wilki")
+registry = Batch("Kalibracja 01")
 registry.add("Stanowisko A")
 registry.add("Stanowisko C")
 

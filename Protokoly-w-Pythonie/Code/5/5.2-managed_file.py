@@ -16,6 +16,6 @@ class ManagedFile:
         return False
 
 
-with ManagedFile("dziennik.txt", "w") as f:
+with ManagedFile("dziennik.txt", "a") as f:
     print("[2. Wnętrze with] Zapisuję wpis...")
-    f.write("Pokonano smoka!\n")
+    f.write("Zakończono pomiar.\n")

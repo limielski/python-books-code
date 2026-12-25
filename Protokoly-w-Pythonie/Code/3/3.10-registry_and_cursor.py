@@ -32,7 +32,10 @@ assert list(product(registry, repeat=2)) == [
     ("A", "A"), ("A", "B"), ("B", "A"), ("B", "B"),
 ]
 left, right = iter(registry), iter(registry)
-assert next(left) == next(right) == "A"
+start_left = next(left)
+start_right = next(right)
+if start_left != "A" or start_right != "A":
+    raise AssertionError("Przejścia nie są niezależne")
 print(list(registry), list(registry))
 
 cursor = read_all(reading_source(deque(["10", "20"])))

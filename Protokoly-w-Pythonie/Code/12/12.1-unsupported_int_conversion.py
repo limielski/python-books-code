@@ -1,9 +1,9 @@
-class Experience:
-    def __init__(self, points):
-        self.points = points
+class CycleCount:
+    def __init__(self, count):
+        self.count = count
 
-xp = Experience(120)
+cycles = CycleCount(120)
 try:
-    print(int(xp))
+    print(int(cycles))
 except TypeError as exc:
     print(type(exc).__name__)  # TypeError

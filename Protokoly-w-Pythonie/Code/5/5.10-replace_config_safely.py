@@ -45,10 +45,13 @@ with TemporaryDirectory() as directory:
         print(error)
     else:
         raise AssertionError("Nie wystąpił oczekiwany błąd")
-    assert target.read_bytes() == original
-    assert list(target.parent.iterdir()) == [target]
+    after_failure = target.read_bytes()
+    if after_failure != original or list(target.parent.iterdir()) != [target]:
+        raise AssertionError("Zmieniono plik lub nie usunięto kopii")
     save_config(target, 20)
-    assert json.loads(target.read_text(encoding="utf-8"))["limit"] == 20
+    saved = json.loads(target.read_text(encoding="utf-8"))
+    if saved["limit"] != 20:
+        raise AssertionError("Nie zapisano nowego limitu")
     print("Podmieniono pełny dokument")
 
 log = []

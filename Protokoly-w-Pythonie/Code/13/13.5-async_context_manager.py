@@ -17,6 +17,6 @@ class Connection:
 
 async def main():
     async with Connection() as connection:
-        await connection.send("Atak")
+        await connection.send("Pomiar zakończony")
 
 asyncio.run(main())

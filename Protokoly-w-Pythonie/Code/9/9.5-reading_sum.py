@@ -1,7 +1,7 @@
 class CycleCount:
     def __init__(self, count):
         if count < 0:
-            raise ValueError("Doświadczenie nie może być ujemne")
+            raise ValueError("Liczba cykli nie może być ujemna")
         self.count = count
 
     def __add__(self, other):

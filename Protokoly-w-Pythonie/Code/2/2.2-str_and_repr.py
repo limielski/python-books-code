@@ -13,8 +13,8 @@ class Device:
 device = Device("Stanowisko A", 100)
 
 # 1. Wywołanie dla użytkownika (uruchamia __str__):
-print(device)         # Urządzenie Stanowisko A (Naładowanie: 100%)
-print(str(device))    # Urządzenie Stanowisko A (Naładowanie: 100%)
+print(device)         # Urządzenie Stanowisko A (Naładowanie: 100 %)
+print(str(device))    # Urządzenie Stanowisko A (Naładowanie: 100 %)
 
 # 2. Wywołanie dla programisty (uruchamia __repr__):
 print(repr(device))   # Device(name='Stanowisko A', charge=100)

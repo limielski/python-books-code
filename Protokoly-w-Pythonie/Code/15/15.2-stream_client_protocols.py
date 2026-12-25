@@ -35,8 +35,9 @@ class IncompleteWriter:
 
 target = io.StringIO()
 assert isinstance(Header(), TextSource)
-assert copy_header(Header(), target) == 8
-assert target.getvalue() == "S1,22.0\n"
+size = copy_header(Header(), target)
+if size != 8 or target.getvalue() != "S1,22.0\n":
+    raise AssertionError("Niepoprawna kopia nagłówka")
 assert isinstance(IncompleteWriter(), TextSink)
 try:
     copy_header(Header(), IncompleteWriter())

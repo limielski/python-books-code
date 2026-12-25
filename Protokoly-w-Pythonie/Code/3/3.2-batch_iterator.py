@@ -2,13 +2,14 @@ class BatchIterator:
     def __init__(self, devices):
         self._devices = devices
         self._index = 0
+        self._done = False
 
     def __iter__(self):
         return self
 
     def __next__(self):
-        if self._index >= len(self._devices):
-            # Sygnał dla pętli for, że dotarliśmy do końca!
+        if self._done or self._index >= len(self._devices):
+            self._done = True
             raise StopIteration
         device = self._devices[self._index]
         self._index += 1
@@ -28,7 +29,7 @@ class Batch:
         return BatchIterator(self._devices)
 
 
-registry = Batch("Wilki")
+registry = Batch("Kalibracja 01")
 registry.add("Stanowisko A")
 registry.add("Stanowisko C")
 registry.add("Stanowisko B")

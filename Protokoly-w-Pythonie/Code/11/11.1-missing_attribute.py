@@ -1,7 +1,7 @@
 class Device:
     def __init__(self):
-        self.strength = 10
-        self.equipment_bonus = 3
+        self.base_power = 10
+        self.extra_power = 3
 
 device = Device()
 try:

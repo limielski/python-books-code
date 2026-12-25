@@ -17,5 +17,7 @@ class Source:
         return (self.quality, self.name) < (other.quality, other.name)
 
 sources = [Source("B", 3), Source("A", 3), Source("C", 5)]
+print(sources[1] == Source("A", 3))  # True
+print(sources[0] == sources[1])      # False
 print([(f.name, f.quality) for f in sorted(sources)])
 # [('A', 3), ('B', 3), ('C', 5)]

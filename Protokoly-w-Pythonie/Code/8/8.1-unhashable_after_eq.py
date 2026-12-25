@@ -9,7 +9,7 @@ class Device:
 
 device = Device("Stanowisko A")
 try:
-    readings = {device: ["Smok"]}
+    readings = {device: ["Pomiar A"]}
 except TypeError as exc:
     print(type(exc).__name__)  # TypeError
     print(exc)                 # unhashable type: 'Device'

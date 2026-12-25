@@ -1,19 +1,19 @@
 class ReadingTable:
     def __init__(self, readings=None):
-        self._scores = sorted(readings, reverse=True) if readings else []
+        self._readings = sorted(readings, reverse=True) if readings else []
 
     def add_reading(self, reading):
-        self._scores.append(reading)
-        self._scores.sort(reverse=True)
+        updated = sorted([*self._readings, reading], reverse=True)
+        self._readings = updated
 
     def __len__(self):
-        return len(self._scores)
+        return len(self._readings)
 
     def __getitem__(self, index):
-        return self._scores[index]
+        return self._readings[index]
 
     def __repr__(self):
-        return f"{type(self).__name__}(readings={self._scores!r})"
+        return f"{type(self).__name__}(readings={self._readings!r})"
 
 
 table = ReadingTable([1200, 4500, 3100])

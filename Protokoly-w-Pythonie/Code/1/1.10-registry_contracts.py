@@ -7,8 +7,11 @@ class Reportable(Protocol):
 
 
 class Station:
+    def __init__(self, station_id):
+        self.station_id = station_id
+
     def report(self):
-        return "kalibracja zakończona"
+        return f"{self.station_id}: kalibracja zakończona"
 
 
 def summaries(items):
@@ -26,7 +29,7 @@ class Registry:
         return iter(self._stations)
 
 
-station = Station()
+station = Station("S1")
 station.__len__ = lambda: 5
 assert station.__len__() == 5
 try:
@@ -36,7 +39,7 @@ except TypeError:
 else:
     raise AssertionError("Przypadkowa metoda instancji zadziałała")
 
-registry = Registry([station])
+registry = Registry([station, Station("S2")])
 assert isinstance(registry, Sized)
 assert is_protocol(Reportable)
 assert get_protocol_members(Reportable) == {"report"}

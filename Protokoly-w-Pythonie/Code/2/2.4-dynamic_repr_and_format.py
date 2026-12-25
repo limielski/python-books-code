@@ -16,16 +16,17 @@ class Device:
         if format_spec == "short":
             return self.name
         if format_spec == "full":
-            return f"Urządzenie {self.name} [%: {self.charge}]"
-        # Gdy nie podano specyfikatora (np. f"{device}"), delegujemy do str(self)
-        return str(self)
+            return f"Urządzenie {self.name} [{self.charge} %]"
+        if format_spec == "":
+            return str(self)
+        raise ValueError(f"Nieznany widok: {format_spec!r}")
 
 
 class RemoteDevice(Device):
     pass
 
 
-w = RemoteDevice("Stanowisko B", 120)
-print(repr(w))          # RemoteDevice(name='Stanowisko B', charge=120)
+w = RemoteDevice("Stanowisko B", 85)
+print(repr(w))          # RemoteDevice(name='Stanowisko B', charge=85)
 print(f"{w:short}")     # Stanowisko B
-print(f"{w:full}")      # Urządzenie Stanowisko B [%: 120]
+print(f"{w:full}")      # Urządzenie Stanowisko B [85 %]

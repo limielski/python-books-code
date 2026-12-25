@@ -29,5 +29,5 @@ class MemoryLoggedStorage(LoggedStorage):
         self._data = state
 
 store = MemoryLoggedStorage()
-store.save({"hp": 80})
+store.save({"charge": 80})
 print(store.load())
