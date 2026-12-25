@@ -44,5 +44,6 @@ class Good(metaclass=Meta):
 Good.code = "B"
 g = Good()
 g.unit = "V"
-assert Good.code == "B" and g.unit == "V" and events == ["Good"]
+if Good.code != "B" or g.unit != "V" or events != ["Good"]:
+    raise AssertionError("Nieoczekiwany stan po zmianie klasy")
 print("Odmowa w ciele i zwykła późniejsza zmiana")

@@ -1,6 +1,15 @@
+import sys
 from abc import ABC
 from inspect import getattr_static, isabstract, isfunction, signature
 from types import MappingProxyType
+
+
+def call_signature(target):
+    if sys.version_info >= (3, 14):
+        from annotationlib import Format
+
+        return signature(target, annotation_format=Format.STRING)
+    return signature(target, eval_str=False)
 
 
 class Exporter(ABC):
@@ -34,8 +43,8 @@ class Catalog:
         if not isfunction(method):
             raise TypeError("Wymagana zwykła metoda report")
         try:
-            signature(method).bind(object(), ("wiersz",))
-            signature(cls).bind("tytuł")
+            call_signature(method).bind(object(), ("wiersz",))
+            call_signature(cls).bind("tytuł")
         except (TypeError, ValueError) as error:
             raise TypeError("Niezgodna lub niedostępna sygnatura") from error
         self._entries[key] = cls

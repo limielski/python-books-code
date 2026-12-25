@@ -22,7 +22,8 @@ catalog = {"intake": Intake, "review": Review}
 
 
 def selected(keys):
-    return tuple(catalog[key]() for key in keys)
+    factories = [catalog[key] for key in keys]
+    return tuple(factory() for factory in factories)
 
 
 def observe(components):
@@ -31,7 +32,9 @@ def observe(components):
 
 a = fixed()
 b = selected(("intake", "review"))
-assert observe(a) == observe(b) == (
+fixed_state = observe(a)
+selected_state = observe(b)
+assert fixed_state == selected_state == (
     (Intake, "przyjęcie", ()), (Review, "przegląd", ()),
 )
 for left, right in zip(a, b):
@@ -39,11 +42,13 @@ for left, right in zip(a, b):
 a[0].pending.append("S-01")
 assert b[0].pending == [] and a[1].pending == []
 assert "pending" not in vars(Intake)
-assert tuple(x.label() for x in selected(("review",))) == ("przegląd",)
+review = selected(("review",))
+labels = [item.label() for item in review]
+assert labels == ["przegląd"]
 try:
-    selected(("unknown",))
+    selected(("intake", "unknown"))
 except KeyError:
     assert tuple(catalog) == ("intake", "review")
 else:
     raise AssertionError("Nieznana konfiguracja powinna zgłosić KeyError")
-print([kind.__name__ for kind, _, _ in observe(b)], [x.label() for x in selected(("review",))])
+print([kind.__name__ for kind, _, _ in selected_state], labels)

@@ -18,6 +18,8 @@ def family():
             super().__init__(name, bases, namespace, **kwargs)
             events.append(("init", name))
             if key is not None:
+                if key in entries:
+                    raise ValueError("Klucz zajęty podczas tworzenia klasy")
                 entries[key] = cls
 
     return Meta, entries, events
@@ -37,10 +39,12 @@ class OtherReport(metaclass=OtherMeta, key="text"):
         return "raport drugiej rodziny"
 
 
-assert type(Text) is Meta and type(Text()) is Text
+instance = Text()
+report = instance.report()
+assert type(Text) is Meta and type(instance) is Text
 assert issubclass(Meta, type) and not issubclass(Text, Meta)
 assert entries == {"text": Text} and other_entries == {"text": OtherReport}
 assert Meta is not OtherMeta
-assert Text().report() == "raport"
+assert report == "raport"
 assert events == [("new", "Text"), ("init", "Text")]
 print(events, tuple(entries))

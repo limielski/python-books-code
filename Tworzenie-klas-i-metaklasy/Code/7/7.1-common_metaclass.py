@@ -26,7 +26,8 @@ try:
     class Conflict(Base, Contract):
         events.append(("body", "Conflict"))
 except TypeError:
-    assert events == [("name", "Base")]
+    if events != [("name", "Base")]:
+        raise AssertionError("Ciało klasy nie powinno się wykonać")
 else:
     raise AssertionError("Oczekiwano konfliktu metaklas")
 
@@ -45,10 +46,11 @@ class Complete(Partial):
 
 
 assert type(Complete) is Combined and Combined.__mro__[:3] == (Combined, Named, ABCMeta)
-assert Complete.kind == "complete" and Complete().report() == "gotowe"
+result = Complete().report()
+assert Complete.kind == "complete" and result == "gotowe"
 try:
     Partial()
 except TypeError:
-    print("Ciało odrzuconej definicji nie ruszyło, Partial nie ma report")
+    print("Ciało odrzuconej definicji nie ruszyło, Partial nie implementuje report")
 else:
     raise AssertionError("Abstrakcyjna klasa nie powinna tworzyć instancji")

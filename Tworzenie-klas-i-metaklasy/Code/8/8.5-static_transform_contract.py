@@ -2,7 +2,7 @@ from typing import dataclass_transform
 
 
 @dataclass_transform()
-def annotated_model(cls):
+def annotated_model[T](cls: type[T]) -> type[T]:
     return cls
 
 
@@ -11,10 +11,10 @@ class Settings:
     unit: str
 
 
-assert "unit" in Settings.__annotations__
-assert "__init__" not in vars(Settings)
+if "unit" not in Settings.__annotations__ or "__init__" in vars(Settings):
+    raise AssertionError("Oczekiwano adnotacji bez własnego inicjalizatora")
 try:
-    Settings(unit="mV")
+    _ = Settings(unit="mV")
 except TypeError:
     print("Sama deklaracja transformacji nie generuje inicjalizatora")
 else:

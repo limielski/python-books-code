@@ -61,7 +61,9 @@ if __name__ == "__main__":
         "Zgłoszenie już istnieje", "Sesja otwarta", "Zatwierdzono sesję",
     )
     assert report.prompts == ("Polecenie: ",) * 5 and report.submitted
-    assert capture(commands) == report
+    replay = capture(commands)
+    if replay != report:
+        raise AssertionError("Powtórzenie zmieniło migawkę")
     independent = capture(("open", "send"))
     assert not independent.submitted and not independent.accepted
     assert independent.messages[-1] == "Wejście zakończone"

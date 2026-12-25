@@ -23,7 +23,10 @@ class Ready(Source):
 
 
 assert type(Source) is ABCMeta
-assert seen == [(Source, False), (Ready, False)]
-assert isabstract(Source) and not isabstract(Ready)
-assert Ready().report() == "OK"
+if seen != [(Source, False), (Ready, False)]:
+    raise AssertionError("Nieoczekiwany moment zapisu metod abstrakcyjnych")
+if not isabstract(Source) or isabstract(Ready):
+    raise AssertionError("Tylko Source ma pozostać abstrakcyjna")
+result = Ready().report()
+assert result == "OK"
 print("Hook zarejestrował definicje, ABCMeta rozstrzygnęła abstrakcyjność")

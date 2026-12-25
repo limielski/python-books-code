@@ -25,7 +25,8 @@ class Gauge:
         return self.unit()
 
 
-assert Gauge.unit() == "mV"
-assert Gauge().label == "mV"
+unit = Gauge.unit()
+label = Gauge().label
+assert unit == label == "mV"
 assert vars(Gauge)["label"].__name__ == "label"
-print(Gauge.unit())
+print(unit)

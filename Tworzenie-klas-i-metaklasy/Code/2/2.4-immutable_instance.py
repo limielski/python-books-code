@@ -7,7 +7,8 @@ class OrderNumber(int):
 
 number = OrderNumber(12)
 assert type(number) is OrderNumber and number == 12
-assert type(number + 1) is int
+successor = number + 1
+assert type(successor) is int
 try:
     OrderNumber(True)
 except ValueError:

@@ -22,7 +22,8 @@ assert First.__qualname__ == "Readout"
 assert First.__bases__ == (Report,)
 assert First.__mro__ == (First, Report, object)
 assert Report.unit == "V" and b.samples == []
-assert a.describe() == "mV: 1" and b.describe() == "A: 0"
+before = a.describe(), b.describe()
+assert before == ("mV: 1", "A: 0")
 
 view = vars(First)
 First.unit = "µV"

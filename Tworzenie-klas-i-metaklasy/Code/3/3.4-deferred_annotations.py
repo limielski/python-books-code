@@ -25,7 +25,8 @@ if sys.version_info >= (3, 14):
 
     from annotationlib import ForwardRef
 
-    assert isinstance(get_annotations(Export, format=Format.FORWARDREF)["target"], ForwardRef)
+    hints = get_annotations(Export, format=Format.FORWARDREF)
+    assert isinstance(hints["target"], ForwardRef)
     try:
         get_annotations(Export, format=Format.VALUE)
     except NameError:
@@ -49,5 +50,7 @@ class Target:
     pass
 
 
-assert get_type_hints(Export)["target"] is Target
+resolved = get_type_hints(Export)
+if resolved["target"] is not Target:
+    raise AssertionError("Oczekiwano klasy Target")
 print("Wartość adnotacji rozpoznana po definicji Target")

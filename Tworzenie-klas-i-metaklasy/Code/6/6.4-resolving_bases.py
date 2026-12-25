@@ -12,8 +12,9 @@ class Provider:
 
 
 provider = Provider()
-assert resolve_bases((provider,)) == (Schema,)
-winner, ns, remaining = prepare_class("Report", (Schema,))
+bases = resolve_bases((provider,))
+assert bases == (Schema,)
+winner, ns, remaining = prepare_class("Report", bases)
 assert winner is type and ns == {} and remaining == {}
 
 try:
@@ -31,6 +32,7 @@ def body(namespace):
 
 Report = new_class("Report", (provider,), exec_body=body)
 assert Report.__bases__ == (Schema,)
-assert get_original_bases(Report) == (provider,)
+original = get_original_bases(Report)
+assert original == (provider,)
 assert Report.format_name == "text"
 print(Report.__name__, Report.__bases__[0].__name__)

@@ -5,8 +5,9 @@ class Order:
     events.append("class body")
 
     def __new__(cls, code):
+        instance = super().__new__(cls)
         events.append(("allocated", code))
-        return super().__new__(cls)
+        return instance
 
     def __init__(self, code):
         events.append(("initializing", code))

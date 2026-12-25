@@ -22,7 +22,8 @@ class Report(metaclass=Meta):
 r = Report()
 r()
 assert events == ["wywołanie klasy", "inicjalizacja instancji", "wywołanie instancji"]
-assert Report.format_name == "report"
-assert not hasattr(r, "format_name")
+name = Report.format_name
+visible = hasattr(r, "format_name")
+assert name == "report" and not visible
 assert "format_name" in vars(Meta) and "format_name" not in vars(Report)
-print(events, Report.format_name)
+print(events, name)

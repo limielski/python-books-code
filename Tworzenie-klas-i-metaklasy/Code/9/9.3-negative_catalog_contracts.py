@@ -53,7 +53,8 @@ for key, model, error in (
     try:
         catalog.register(key, model)
     except error:
-        assert dict(catalog.entries) == {"text": Text}
+        if dict(catalog.entries) != {"text": Text}:
+            raise AssertionError("Odmowa zmieniła katalog")
     else:
         raise AssertionError(f"Powinno odrzucić {key}")
 print("12 odmów, zachowany wpis i działanie:", catalog.render("text", "A", ("12",)))

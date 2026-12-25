@@ -36,7 +36,8 @@ class Other(B, key="text"):
 
 
 assert view["text"] is Text and B.registry["text"] is Other
-assert Text().report(["A", "B"]) == "A | B"
+report = Text().report(["A", "B"])
+assert report == "A | B"
 
 for key, body in (("text", {"report": Text.report}), ("absent", {})):
     try:

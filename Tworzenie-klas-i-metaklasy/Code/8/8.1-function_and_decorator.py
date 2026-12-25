@@ -43,5 +43,6 @@ else:
 
 assert local == {"base": Filter, "trim": Trim, "clean": Trim}
 assert remote == {"trim": Filter}
-assert Trim().apply(" A ") == "A"
+cleaned = Trim().apply(" A ")
+assert cleaned == "A"
 print(tuple(local), tuple(remote))

@@ -26,8 +26,10 @@ class Text(Source):
 
 assert Source.__abstractmethods__ == frozenset({"format_name", "unit"})
 assert Text.__abstractmethods__ == frozenset()
-assert Text.format_name() == "text" and Text().unit == "V"
-print(Text.format_name(), Text().unit)
+name, unit = Text.format_name(), Text().unit
+assert (name, unit) == ("text", "V")
+print(name, unit)
+
 
 class Later(Source):
     pass
@@ -35,7 +37,12 @@ class Later(Source):
 
 Later.format_name = classmethod(lambda cls: "late")
 Later.unit = property(lambda self: "A")
-assert isabstract(Later)
-assert update_abstractmethods(Later) is Later
-assert not isabstract(Later) and Later().unit == "A"
+if not isabstract(Later):
+    raise AssertionError("Stan zmienił się przed przeliczeniem")
+updated = update_abstractmethods(Later)
+if updated is not Later or isabstract(Later):
+    raise AssertionError("Oczekiwano tej samej, już konkretnej klasy")
+instance = Later()
+if instance.unit != "A" or Later.format_name() != "late":
+    raise AssertionError("Oczekiwano obu dodanych implementacji")
 print("Abstrakcyjność przeliczona po jawnej zmianie klasy")

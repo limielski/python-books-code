@@ -20,7 +20,8 @@ class Order:
 
 order = Order("A", 1)
 previous = order
-assert Order("MAX", 100).count == 100
+maximum = Order("MAX", 100)
+assert maximum.count == 100
 for code, count, error_type in (
     ("B", 0, ValueError), ("B", 101, ValueError), ("C", True, TypeError),
     ("D", "2", TypeError), ("", 1, ValueError),

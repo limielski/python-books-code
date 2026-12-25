@@ -13,7 +13,8 @@ class Plain(Exporter, format_name="text"):
 
 
 assert events == ["Plain"]
-assert Plain().format_name == Plain().format_name == "text"
+first, second = Plain(), Plain()
+assert first.format_name == second.format_name == "text"
 assert events == ["Plain"]
 assert type(Plain) is type
 print(events, Plain.format_name)

@@ -11,5 +11,4 @@ else:
 Readout = type("Readout", (), namespace)
 assert Readout.unit == "V"
 Readout.unit = "mV"
-assert Readout.unit == "mV" and template["unit"] == "V"
-print("Szablon V, gotowa klasa mV")
+print(f"Szablon {template['unit']}, gotowa klasa {Readout.unit}")

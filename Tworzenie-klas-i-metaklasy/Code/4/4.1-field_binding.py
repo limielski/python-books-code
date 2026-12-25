@@ -31,22 +31,27 @@ class Derived(Device):
 
 if __name__ == "__main__":
     a, b = Device(), Derived()
-    assert Device.code.binding == (Device, "code")
-    assert Derived.code is Device.code
-    assert not hasattr(a, "code")
+    field = Device.code
+    inherited = Derived.code
+    has_code = hasattr(a, "code")
+    assert field.binding == (Device, "code")
+    assert inherited is field and not has_code
     a.code, a.site, b.code = "A", "Północ", "B"
     try:
         a.code = " "
     except ValueError:
-        assert a.code == "A"
+        if a.code != "A":
+            raise AssertionError("Odmowa zmieniła kod")
     else:
         raise AssertionError("Pusty kod powinien być odrzucony")
-    assert (a.code, a.site, b.code) == ("A", "Północ", "B")
+    values = a.code, a.site, b.code
+    assert values == ("A", "Północ", "B")
     assert vars(a) == {"_code": "A", "_site": "Północ"}
     try:
         Device.code.__set_name__(Device, "other")
     except TypeError:
-        assert Device.code.binding == (Device, "code")
+        if field.binding != (Device, "code"):
+            raise AssertionError("Zmieniło się powiązanie pola")
     else:
         raise AssertionError("Alias zmieniłby adres istniejących danych")
-    print(a.code, a.site, b.code)
+    print(*values)

@@ -18,7 +18,8 @@ class Child(Parent, metaclass=Copying):
 
 
 assert seen == [True]
-assert Child().label() == "baza rozszerzona"
+label = Child().label()
+assert label == "baza rozszerzona"
 
 
 class Dropping(type):
@@ -36,4 +37,4 @@ except RuntimeError:
     print("Odrzucenie po utracie komórki klasy")
 else:
     raise AssertionError("CPython powinien zgłosić utratę komórki")
-print(Child().label())
+print(label)

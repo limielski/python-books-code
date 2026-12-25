@@ -30,5 +30,7 @@ for key in ("construction", "result"):
         print(error)
     else:
         raise AssertionError("Oba wywołania powinny opisać naruszenie kontraktu")
-assert effects == ["A", "12"]
-assert tuple(catalog.entries) == ("construction", "result")
+if effects != ["A", "12"]:
+    raise AssertionError("Brakuje śladu konstruktora lub metody report")
+if tuple(catalog.entries) != ("construction", "result"):
+    raise AssertionError("Odmowa zmieniła wpisy w katalogu")

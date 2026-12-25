@@ -16,9 +16,10 @@ class FilterSettings:
     unit: str
 
 
-assert FilterSettings is not seen[0]
-assert FilterSettings("V").unit == "V"
-assert not hasattr(FilterSettings("V"), "__dict__")
+settings = FilterSettings("V")
+if FilterSettings is seen[0] or hasattr(settings, "__dict__"):
+    raise AssertionError("Oczekiwano nowej klasy ze slotami")
+assert settings.unit == "V"
 
 catalog = WeakValueDictionary()
 
@@ -35,5 +36,6 @@ owned = select_temporary()
 assert catalog["local"] is owned
 del owned
 gc.collect()
-assert "local" not in catalog
+if "local" in catalog:
+    raise AssertionError("Klasa pozostała w katalogu")
 print("Dekorator zastąpił klasę; słaby katalog nie utrzymał wpisu")

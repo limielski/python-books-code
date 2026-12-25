@@ -22,8 +22,10 @@ catalog, independent = Catalog(), Catalog()
 view = catalog.entries
 catalog.register("text", CountingText)
 catalog.register("lines", Lines)
-assert view == {"text": CountingText, "lines": Lines} and independent.entries == {}
-assert constructed == []
+if view != {"text": CountingText, "lines": Lines} or independent.entries:
+    raise AssertionError("Katalogi powinny mieć własne wpisy")
+if constructed:
+    raise AssertionError("Rejestracja nie powinna tworzyć eksportera")
 try:
     view["other"] = Lines
 except TypeError:
@@ -33,11 +35,17 @@ else:
 
 first = catalog.create("text", "A")
 second = catalog.create("text", "B")
-assert type(first) is type(second) is CountingText and first is not second
-assert first.rows_seen is not second.rows_seen
-assert first.report(("12", "13")) == "A: 12, 13"
-assert second.rows_seen == []
-assert second.report(("14",)) == "B: 14"
-assert catalog.render("lines", "A", ("12", "13")) == "A\n12\n13"
-assert constructed == ["A", "B"]
+if type(first) is not CountingText or type(second) is not CountingText:
+    raise AssertionError("Nieoczekiwany typ eksportera")
+if first is second or first.rows_seen is second.rows_seen:
+    raise AssertionError("Eksportery współdzielą stan")
+left = first.report(("12", "13"))
+if second.rows_seen:
+    raise AssertionError("Wiersze A trafiły do B")
+right = second.report(("14",))
+lines = catalog.render("lines", "A", ("12", "13"))
+if (left, right, lines) != ("A: 12, 13", "B: 14", "A\n12\n13"):
+    raise AssertionError("Błędna treść raportu")
+if constructed != ["A", "B"]:
+    raise AssertionError("Oczekiwano dokładnie dwóch wywołań CountingText")
 print(tuple(view), "dwa niezależne eksportery oraz dwa kontrakty wyników")

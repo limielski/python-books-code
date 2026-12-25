@@ -8,9 +8,10 @@ class Reading:
         trace.append(("new", code))
         if code is None:
             return None
-        if code not in cls.pool:
-            cls.pool[code] = super().__new__(cls)
-        return cls.pool[code]
+        key = (cls, code)
+        if key not in cls.pool:
+            cls.pool[key] = super().__new__(cls)
+        return cls.pool[key]
 
     def __init__(self, code):
         trace.append(("init", code))
@@ -35,4 +36,5 @@ except TypeError:
     print("Inicjalizator ma zwracać None")
 else:
     raise AssertionError("Oczekiwano TypeError")
-print("Ta sama instancja, dwa wywołania init:", first is second)
+initializations = trace.count(("init", "A"))
+print("Ta sama instancja, dwa wywołania init:", first is second and initializations == 2)

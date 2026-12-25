@@ -17,7 +17,8 @@ class Queue:
 
 initial = 5
 inline = initial - 2
-assert inline == reserve(initial, 2) == 3
+remaining = reserve(initial, 2)
+assert inline == remaining == 3
 first, second = Queue(initial), Queue(initial)
 first.add("S-01")
 first.add("S-02")

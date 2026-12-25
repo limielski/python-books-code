@@ -30,6 +30,8 @@ class Meta(type):
     def __init__(cls, name, bases, ns, *, key, fail=False):
         super().__init__(name, bases, ns)
         events.append(("init", name))
+        if key in entries:
+            raise ValueError("Klucz zajęty podczas tworzenia klasy")
         entries[key] = cls
 
 
